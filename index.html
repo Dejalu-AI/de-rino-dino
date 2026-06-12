@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rio en de Dino: Het Grote Dinosaurussen Avontuur</title>
+<style>
+:root{
+  --bos-donker:#0A2A26;
+  --bos:#0E3B36;
+  --bos-licht:#1C5C46;
+  --amber:#F4A529;
+  --amber-donker:#C77E12;
+  --zand:#EFE3C4;
+  --creme:#FBF6E8;
+  --koraal:#E8795A;
+  --blauw:#3E8FB0;
+  --groen-ok:#5FAE5F;
+  --tekst:#2B2419;
+  --schaduw:0 10px 30px rgba(0,0,0,.35);
+  --radius:26px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:ui-rounded,"Hiragino Maru Gothic ProN",Quicksand,Comfortaa,"Trebuchet MS",Verdana,sans-serif;
+  background:linear-gradient(180deg,#10302C 0%, #16453A 45%, #1C5C46 100%);
+  color:var(--creme);
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer;border:none}
+.scherm{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;padding:16px;z-index:5}
+.scherm.actief{display:flex}
+
+/* ===== Sfeerlaag: lucht, wolken, varens ===== */
+#sfeer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.wolk{position:absolute;opacity:.5;animation:drijf linear infinite}
+@keyframes drijf{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.varen{position:absolute;bottom:-12px;transform-origin:bottom center;animation:wuif 5s ease-in-out infinite alternate;opacity:.9}
+@keyframes wuif{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.zon{position:absolute;top:6%;right:10%;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,#FFE9B0 0%,#F4A529 55%,rgba(244,165,41,0) 72%);
+  filter:blur(2px);opacity:.55;animation:gloei 6s ease-in-out infinite alternate}
+@keyframes gloei{from{opacity:.4;transform:scale(.95)}to{opacity:.65;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){
+  .wolk,.varen,.zon{animation:none}
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+
+/* ===== Startscherm ===== */
+.logo{margin-top:4vh;text-align:center;animation:plons .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes plons{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.logo .rio{display:block;font-size:clamp(15px,2.6vw,20px);letter-spacing:5px;text-transform:uppercase;color:var(--amber);font-weight:700}
+.logo h1{font-size:clamp(34px,7vw,68px);line-height:1.02;font-weight:900;
+  color:var(--creme);text-shadow:0 4px 0 rgba(0,0,0,.25), 0 10px 24px rgba(0,0,0,.35)}
+.logo .sub{margin-top:8px;font-size:clamp(15px,2.4vw,20px);color:var(--zand);opacity:.9}
+.start-dino{width:min(420px,70vw);margin:1vh auto 0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.4))}
+
+.paneel{background:rgba(10,42,38,.55);backdrop-filter:blur(6px);border:2px solid rgba(244,165,41,.35);
+  border-radius:var(--radius);padding:18px 20px;margin-top:14px;width:min(640px,94vw);box-shadow:var(--schaduw)}
+.paneel h2{font-size:clamp(17px,2.6vw,22px);color:var(--amber);margin-bottom:12px;text-align:center;letter-spacing:.5px}
+.keuzerij{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.keuzeknop{flex:1 1 0;min-width:120px;min-height:84px;border-radius:20px;background:var(--creme);color:var(--tekst);
+  font-size:clamp(16px,2.4vw,20px);font-weight:800;box-shadow:0 6px 0 #C9B98F, 0 12px 18px rgba(0,0,0,.3);
+  transition:transform .12s, box-shadow .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px}
+.keuzeknop small{font-weight:600;font-size:.72em;opacity:.7}
+.keuzeknop:active{transform:translateY(4px);box-shadow:0 2px 0 #C9B98F, 0 6px 10px rgba(0,0,0,.3)}
+.keuzeknop.geselecteerd{background:var(--amber);box-shadow:0 6px 0 var(--amber-donker), 0 12px 18px rgba(0,0,0,.3);color:#3A2A05}
+.keuzeknop svg{width:38px;height:38px}
+
+.grote-knop{margin:20px auto 4vh;display:flex;align-items:center;gap:14px;background:var(--amber);color:#3A2A05;
+  font-size:clamp(22px,4vw,30px);font-weight:900;padding:20px 44px;border-radius:999px;
+  box-shadow:0 8px 0 var(--amber-donker), 0 18px 30px rgba(0,0,0,.4);transition:transform .12s, box-shadow .12s}
+.grote-knop:active{transform:translateY(6px);box-shadow:0 2px 0 var(--amber-donker), 0 8px 14px rgba(0,0,0,.4)}
+.grote-knop svg{width:34px;height:34px}
+.grote-knop:disabled{opacity:.45;filter:grayscale(.4)}
+
+/* ===== Spelscherm ===== */
+#spel{padding:10px 14px}
+.topbalk{width:min(900px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pil{background:rgba(10,42,38,.6);border:2px solid rgba(244,165,41,.3);border-radius:999px;
+  padding:8px 16px;font-weight:800;font-size:clamp(14px,2.2vw,18px);display:flex;align-items:center;gap:8px}
+.pil svg{width:22px;height:22px}
+.icoonknop{width:52px;height:52px;border-radius:50%;background:rgba(251,246,232,.92);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .12s}
+.icoonknop:active{transform:scale(.92)}
+.icoonknop svg{width:28px;height:28px}
+.icoonknop.uit{opacity:.45}
+
+.voortgang{width:min(900px,100%);height:14px;background:rgba(0,0,0,.3);border-radius:999px;margin:10px 0 6px;overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.voortgang>div{height:100%;width:0%;background:linear-gradient(90deg,var(--amber),#FFD479);border-radius:999px;transition:width .5s cubic-bezier(.2,1,.3,1)}
+
+.ontdekvenster{position:relative;width:min(620px,94vw);aspect-ratio:16/10;margin-top:4px;flex:none;
+  border-radius:48% 48% 40% 40% / 56% 56% 34% 34%;
+  background:linear-gradient(180deg,#7FB6C9 0%, #BFD8B8 52%, #6B9E63 53%, #4E7F4C 100%);
+  border:7px solid #0A2A26;outline:4px solid rgba(244,165,41,.55);
+  box-shadow:inset 0 -18px 40px rgba(0,0,0,.25), var(--schaduw);overflow:hidden}
+.ontdekvenster .vensterwolk{position:absolute;opacity:.85;animation:drijf 36s linear infinite}
+.ontdekvenster .grond-schaduw{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);width:62%;height:9%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.30) 0%,rgba(0,0,0,0) 70%)}
+#dinoHouder{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6%}
+#dinoHouder svg{width:84%;height:86%;animation:adem 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 10px 8px rgba(0,0,0,.18))}
+@keyframes adem{from{transform:translateY(0) scale(1)}to{transform:translateY(-4px) scale(1.012)}}
+.dino-binnenkomst{animation:binnen .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes binnen{from{transform:translateX(60px) scale(.7);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+.naamplaat{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#0A2A26;color:var(--zand);
+  border:2px solid var(--amber);padding:6px 18px;border-radius:999px;font-weight:900;
+  font-size:clamp(15px,2.6vw,21px);letter-spacing:.6px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+
+.vraagkaart{width:min(820px,96vw);background:var(--creme);color:var(--tekst);border-radius:var(--radius);
+  margin-top:14px;padding:16px 18px 20px;box-shadow:var(--schaduw);text-align:center;flex:none}
+.vraagregel{display:flex;align-items:center;justify-content:center;gap:10px}
+.vraagkaart h3{font-size:clamp(19px,3.4vw,27px);font-weight:900;line-height:1.25}
+.luisterknop{flex:none;width:54px;height:54px;border-radius:50%;background:var(--blauw);color:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #2A6A85;transition:transform .12s}
+.luisterknop:active{transform:scale(.9)}
+.luisterknop svg{width:28px;height:28px}
+.antwoorden{display:grid;gap:12px;margin-top:14px}
+.antwoorden.k2{grid-template-columns:repeat(2,1fr)}
+.antwoorden.k3{grid-template-columns:repeat(3,1fr)}
+.antwoorden.k4{grid-template-columns:repeat(2,1fr)}
+@media (max-width:560px){.antwoorden.k3{grid-template-columns:1fr 1fr}}
+.antwoord{min-height:88px;border-radius:20px;background:#fff;border:3px solid #E2D6B6;color:var(--tekst);
+  font-size:clamp(16px,2.8vw,21px);font-weight:800;padding:12px 10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 5px 0 #D8CBA8;transition:transform .12s, box-shadow .12s, background .2s}
+.antwoord svg{width:44px;height:44px}
+.antwoord:active{transform:translateY(4px);box-shadow:0 1px 0 #D8CBA8}
+.antwoord.goed{background:#E2F3DD;border-color:var(--groen-ok);animation:hup .5s}
+.antwoord.fout{background:#FBE3DA;border-color:var(--koraal);animation:schud .4s}
+.antwoord.toon-goed{background:#E2F3DD;border-color:var(--groen-ok)}
+.antwoord:disabled{cursor:default}
+@keyframes hup{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+@keyframes schud{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+.feedbackstrook{margin-top:12px;min-height:30px;font-size:clamp(16px,2.8vw,21px);font-weight:900}
+.feedbackstrook.goed{color:#2F7A2F}
+.feedbackstrook.fout{color:#B35430}
+.weetje{margin-top:8px;background:#F3EAD2;border-radius:14px;padding:10px 14px;font-size:clamp(14px,2.3vw,17px);
+  font-weight:600;color:#5A4A28;display:none;text-align:left}
+.weetje b{color:#8A6A1B}
+.volgende-knop{display:none;margin:14px auto 0;background:var(--bos-licht);color:#fff;font-size:clamp(18px,3vw,23px);
+  font-weight:900;padding:14px 34px;border-radius:999px;box-shadow:0 6px 0 #123D2F, 0 12px 18px rgba(0,0,0,.25);
+  align-items:center;gap:10px;transition:transform .12s}
+.volgende-knop:active{transform:translateY(4px)}
+.volgende-knop svg{width:26px;height:26px}
+
+/* beloning zweeft naar de teller */
+.beloning-vlieg{position:fixed;z-index:60;width:64px;height:64px;pointer-events:none;
+  transition:all .9s cubic-bezier(.4,.1,.3,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+
+/* ===== Confetti & overlay ===== */
+#confettiCanvas{position:fixed;inset:0;z-index:50;pointer-events:none}
+.badge-overlay{position:fixed;inset:0;z-index:70;background:rgba(6,26,23,.78);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:20px;text-align:center}
+.badge-overlay.actief{display:flex}
+.badge-overlay .badge-art{width:min(240px,55vw);animation:badgein .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes badgein{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.badge-overlay h2{font-size:clamp(24px,5vw,40px);color:var(--amber);text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.badge-overlay p{font-size:clamp(16px,3vw,22px);color:var(--zand);max-width:520px}
+
+/* ===== Museum ===== */
+.museum-balk{width:min(900px,100%);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.vondst-teller{background:rgba(10,42,38,.6);border:2px solid rgba(244,165,41,.3);border-radius:16px;
+  padding:6px 10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
+.vondst-teller svg{width:26px;height:26px}
+#museum .zaal{width:min(880px,96vw);background:var(--creme);color:var(--tekst);border-radius:var(--radius);
+  padding:20px;margin-top:12px;box-shadow:var(--schaduw)}
+#museum h2{color:var(--amber);margin-top:3vh;font-size:clamp(26px,5vw,40px);text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.vitrine-rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:10px}
+.vitrine{background:#F3EAD2;border:3px solid #D8CBA8;border-radius:16px;aspect-ratio:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:13px;color:#6B5A33;text-align:center;padding:6px}
+.vitrine svg{width:48px;height:48px}
+.vitrine .aantal{background:var(--amber);color:#3A2A05;border-radius:999px;padding:1px 10px;font-size:13px}
+.vitrine.leeg{opacity:.35;filter:grayscale(1)}
+.skelet-strook{margin-top:16px;background:#1E1A12;border-radius:18px;padding:14px;text-align:center}
+.skelet-strook h3{color:var(--zand);margin-bottom:8px;font-size:17px}
+.skelet-strook svg{width:min(420px,86%);}
+.dino-rooster{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.dino-kaartje{background:#fff;border:3px solid #E2D6B6;border-radius:16px;padding:8px;text-align:center;font-weight:800;font-size:13px;color:var(--tekst)}
+.dino-kaartje svg{width:100%;height:74px}
+.dino-kaartje.geheim{opacity:.45;filter:grayscale(1) brightness(.6)}
+
+/* ===== Eindscherm ===== */
+#einde h2{margin-top:3vh;font-size:clamp(28px,6vw,46px);color:var(--amber);text-shadow:0 3px 0 rgba(0,0,0,.3);text-align:center}
+.score-cirkel{margin-top:12px;width:min(190px,42vw);aspect-ratio:1;border-radius:50%;background:var(--creme);color:var(--tekst);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--schaduw);
+  border:8px solid var(--amber);animation:plons .7s cubic-bezier(.2,1.6,.4,1) both}
+.score-cirkel .groot{font-size:clamp(38px,9vw,56px);font-weight:900;line-height:1}
+.score-cirkel .klein{font-weight:700;opacity:.7}
+.eind-rij{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px;width:min(820px,96vw)}
+.eind-kaart{flex:1 1 220px;background:rgba(10,42,38,.6);border:2px solid rgba(244,165,41,.3);border-radius:20px;padding:14px;text-align:center}
+.eind-kaart h3{color:var(--amber);font-size:16px;margin-bottom:8px;letter-spacing:.5px}
+.eind-kaart .inhoud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-weight:800}
+.eind-kaart .inhoud svg{width:40px;height:40px}
+.weetjes-lijst{text-align:left;font-size:15px;font-weight:600;color:var(--zand);display:flex;flex-direction:column;gap:8px}
+.weetjes-lijst div{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px}
+.eindknoppen{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:20px 0 4vh}
+.eindknoppen .grote-knop{margin:0;font-size:clamp(17px,2.8vw,22px);padding:16px 28px}
+.eindknoppen .grote-knop.tweede{background:var(--creme);box-shadow:0 8px 0 #C9B98F,0 18px 30px rgba(0,0,0,.4)}
+.terug-knop{position:absolute;top:14px;left:14px}
+</style>
+</head>
+<body>
+<div id="sfeer"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ========= STARTSCHERM ========= -->
+<section id="start" class="scherm actief">
+  <div class="logo">
+    <span class="rio">Rio en de Dino</span>
+    <h1>Het Grote<br>Dinosaurussen<br>Avontuur</h1>
+    <div class="sub">Ontdek, vergelijk en verzamel als een echte Dino Detective</div>
+  </div>
+  <div id="startDino" class="start-dino"></div>
+  <div class="paneel">
+    <h2>Hoe oud ben jij?</h2>
+    <div class="keuzerij" id="leeftijdKeuze"></div>
+  </div>
+  <div class="paneel">
+    <h2>Hoeveel dino's wil je ontdekken?</h2>
+    <div class="keuzerij" id="aantalKeuze"></div>
+  </div>
+  <button class="grote-knop" id="startKnop" disabled></button>
+</section>
+
+<!-- ========= SPELSCHERM ========= -->
+<section id="spel" class="scherm">
+  <div class="topbalk">
+    <div class="pil" id="vraagTeller"></div>
+    <div class="pil" id="vondstPil"></div>
+    <button class="icoonknop" id="geluidKnop" aria-label="Geluid aan of uit"></button>
+  </div>
+  <div class="voortgang"><div id="voortgangBalk"></div></div>
+  <div class="ontdekvenster" id="venster">
+    <div class="naamplaat" id="naamplaat"></div>
+    <div class="grond-schaduw"></div>
+    <div id="dinoHouder"></div>
+  </div>
+  <div class="vraagkaart">
+    <div class="vraagregel">
+      <button class="luisterknop" id="luisterKnop" aria-label="Lees de vraag voor"></button>
+      <h3 id="vraagTekst"></h3>
+    </div>
+    <div class="antwoorden" id="antwoorden"></div>
+    <div class="feedbackstrook" id="feedback"></div>
+    <div class="weetje" id="weetje"></div>
+    <button class="volgende-knop" id="volgendeKnop"></button>
+  </div>
+</section>
+
+<!-- ========= MUSEUM ========= -->
+<section id="museum" class="scherm">
+  <button class="icoonknop terug-knop" id="museumTerug" aria-label="Terug"></button>
+  <h2>Jouw Dino Museum</h2>
+  <div class="zaal">
+    <h3 style="color:#8A6A1B;margin-bottom:6px">Jouw vondsten</h3>
+    <div class="vitrine-rooster" id="vitrines"></div>
+    <div class="skelet-strook">
+      <h3 id="skeletTitel"></h3>
+      <div id="skeletArt"></div>
+    </div>
+    <h3 style="color:#8A6A1B;margin:16px 0 6px">Ontdekte dinosaurussen</h3>
+    <div class="dino-rooster" id="dinoRooster"></div>
+  </div>
+  <div style="height:30px"></div>
+</section>
+
+<!-- ========= EINDSCHERM ========= -->
+<section id="einde" class="scherm">
+  <h2 id="eindTitel"></h2>
+  <div class="score-cirkel">
+    <div class="groot" id="eindScore"></div>
+    <div class="klein" id="eindScoreSub"></div>
+  </div>
+  <div class="eind-rij">
+    <div class="eind-kaart"><h3>Verzamelde schatten</h3><div class="inhoud" id="eindVondsten"></div></div>
+    <div class="eind-kaart"><h3>Jouw badges</h3><div class="inhoud" id="eindBadges"></div></div>
+  </div>
+  <div class="eind-rij">
+    <div class="eind-kaart"><h3>Dino's die jij ontdekte</h3><div class="inhoud" id="eindDinos"></div></div>
+  </div>
+  <div class="eind-rij">
+    <div class="eind-kaart"><h3>Leukste weetjes van dit avontuur</h3><div class="weetjes-lijst" id="eindWeetjes"></div></div>
+  </div>
+  <div class="eindknoppen">
+    <button class="grote-knop" id="opnieuwKnop"></button>
+    <button class="grote-knop tweede" id="naarStartKnop"></button>
+    <button class="grote-knop tweede" id="naarMuseumKnop"></button>
+  </div>
+</section>
+
+<div class="badge-overlay" id="badgeOverlay">
+  <div class="badge-art" id="badgeArt"></div>
+  <h2 id="badgeTitel"></h2>
+  <p id="badgeTekst"></p>
+  <button class="grote-knop" id="badgeVerder" style="margin:0"></button>
+</div>
+
+<script>
+
+// ==== js_data.js ====
+/* ================= KENNISDATABASE: 40 DINOSAURUSSEN ================= */
+/* mya = hoeveel miljoen jaar geleden hij leefde (gemiddeld), uit = wanneer uitgestorven */
+/* eet: vlees | planten | vis ; water: false | 'half' | true ; snel in km/u */
+const DINOS = [
+{id:'trex',naam:'Tyrannosaurus rex',periode:'Krijt',mya:67,uit:66,lengte:12,hoogte:4,gewicht:8000,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:60,snel:27,lijkt:'krokodil',kenmerk:'reusachtige kaken en piepkleine armpjes',
+ weetjes:['Zijn tanden waren zo groot als bananen','Hij kon ruiken als een speurhond','Een T. rex-beet was sterker dan die van elk dier dat nu leeft'],
+ type:'trex',c1:'#7A8B4F',c2:'#5C6B3A'},
+{id:'tric',naam:'Triceratops',periode:'Krijt',mya:67,uit:66,lengte:9,hoogte:3,gewicht:7000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:800,snel:30,lijkt:'neushoorn',kenmerk:'drie hoorns en een groot nekschild',
+ weetjes:['Hij had wel 800 tandjes in zijn mond','Zijn hoorns gebruikte hij om zich te verdedigen tegen T. rex','Zijn kop was zo groot als een kleine auto'],
+ type:'cera',c1:'#C98A4B',c2:'#9C6630'},
+{id:'velo',naam:'Velociraptor',periode:'Krijt',mya:73,uit:71,lengte:2,hoogte:0.7,gewicht:18,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:true,groep:true,tanden:60,snel:60,lijkt:'roofvogel',kenmerk:'een scherpe sikkelklauw aan elke poot',
+ weetjes:['Hij was zo groot als een kalkoen en had veren','Hij jaagde slim, soms samen met anderen','Zijn naam betekent snelle rover'],
+ type:'raptor',c1:'#B0763D',c2:'#7E5226'},
+{id:'steg',naam:'Stegosaurus',periode:'Jura',mya:152,uit:150,lengte:9,hoogte:4,gewicht:5000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:true,veren:false,groep:true,tanden:80,snel:7,lijkt:'schildpad',kenmerk:'grote platen op zijn rug en stekels op zijn staart',
+ weetjes:['Zijn hersenen waren zo klein als een walnoot','De platen op zijn rug konden misschien van kleur veranderen','Zijn staart met stekels heet een thagomizer'],
+ type:'stego',c1:'#6E8F5E',c2:'#4F6B43'},
+{id:'brach',naam:'Brachiosaurus',periode:'Jura',mya:154,uit:150,lengte:25,hoogte:13,gewicht:35000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:52,snel:10,lijkt:'giraf',kenmerk:'voorpoten langer dan achterpoten, als een giraf',
+ weetjes:['Hij kon eten uit bomen van vier verdiepingen hoog','Hij at elke dag honderden kilo planten','Zijn neusgaten zaten boven op zijn kop'],
+ type:'sauro',c1:'#8A9BB0',c2:'#64758C'},
+{id:'anky',naam:'Ankylosaurus',periode:'Krijt',mya:67,uit:66,lengte:8,hoogte:1.7,gewicht:6000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:true,veren:false,groep:false,tanden:70,snel:10,lijkt:'gordeldier',kenmerk:'een pantser van benen platen en een knots op zijn staart',
+ weetjes:['Zelfs zijn oogleden hadden een pantser','Met zijn staartknots kon hij een pootbot van T. rex breken','Hij was zo plat en breed als een tank'],
+ type:'anky',c1:'#8A7355',c2:'#65543C'},
+{id:'para',naam:'Parasaurolophus',periode:'Krijt',mya:75,uit:73,lengte:10,hoogte:3,gewicht:2500,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:300,snel:40,lijkt:'eland',kenmerk:'een lange holle kam op zijn kop',
+ weetjes:['Door zijn kam kon hij toeteren als een trompet','Elke Parasaurolophus had misschien zijn eigen geluid','Hij kon op twee en op vier poten lopen'],
+ type:'hadro',c1:'#5E8F86',c2:'#406B63'},
+{id:'spino',naam:'Spinosaurus',periode:'Krijt',mya:97,uit:93,lengte:15,hoogte:5,gewicht:7500,eet:'vis',water:'half',vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:64,snel:20,lijkt:'krokodil',kenmerk:'een groot zeil op zijn rug en een krokodillensnuit',
+ weetjes:['Hij is de enige bekende dinosaurus die echt kon zwemmen','Hij was nog langer dan T. rex','Zijn staart bewoog als die van een vis'],
+ type:'spino',c1:'#5F7E9C',c2:'#42607C'},
+{id:'allo',naam:'Allosaurus',periode:'Jura',mya:152,uit:145,lengte:9,hoogte:3,gewicht:2200,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:70,snel:34,lijkt:'komodovaraan',kenmerk:'kleine hoorntjes boven zijn ogen',
+ weetjes:['Hij wordt de leeuw van de Jura genoemd','Hij gebruikte zijn kaken als een bijl','Onderzoekers vonden botten met genezen wonden: hij vocht vaak'],
+ type:'trex',c1:'#A85C49',c2:'#7E4133'},
+{id:'dipl',naam:'Diplodocus',periode:'Jura',mya:152,uit:147,lengte:26,hoogte:5,gewicht:15000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:40,snel:8,lijkt:'olifant',kenmerk:'een staart zo lang als een zweep',
+ weetjes:['Zijn staart kon misschien knallen als een zweep','Hij slikte stenen in om zijn eten fijn te malen','Zijn nek en staart samen waren langer dan twee bussen'],
+ type:'sauro',c1:'#9A8F6E',c2:'#746A4E'},
+{id:'igua',naam:'Iguanodon',periode:'Krijt',mya:126,uit:122,lengte:10,hoogte:3,gewicht:4000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:100,snel:24,lijkt:'leguaan',kenmerk:'een scherpe duimspijker als verdediging',
+ weetjes:['Hij is in België wereldberoemd: in Bernissart vonden mijnwerkers wel 30 skeletten','Zijn duim was een scherpe spijker','Hij was een van de eerste dinosaurussen die ooit een naam kreeg'],
+ type:'hadro',c1:'#7E8F52',c2:'#5C6B3A'},
+{id:'pter',naam:'Pteranodon',periode:'Krijt',mya:85,uit:84,lengte:6,hoogte:2,gewicht:30,eet:'vis',water:false,vliegt:true,roofdier:true,pantser:false,veren:false,groep:true,tanden:0,snel:80,lijkt:'pelikaan',kenmerk:'vleugels van zeven meter breed en geen enkele tand',
+ weetjes:['Hij is eigenlijk geen dinosaurus maar een vliegend reptiel','Zijn naam betekent vleugel zonder tand','Hij zweefde boven de zee en viste als een pelikaan'],
+ type:'flyer',c1:'#C2A35C',c2:'#96793C'},
+{id:'mosa',naam:'Mosasaurus',periode:'Krijt',mya:70,uit:66,lengte:15,hoogte:2,gewicht:14000,eet:'vlees',water:true,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:80,snel:48,lijkt:'orka',kenmerk:'een reuzenhagedis van de zee',
+ weetjes:['Hij is eigenlijk geen dinosaurus maar een zeereptiel','Hij werd ontdekt in Maastricht, vlak bij België','Hij at haaien als tussendoortje'],
+ type:'marine',c1:'#4A7A8C',c2:'#2F5666'},
+{id:'quet',naam:'Quetzalcoatlus',periode:'Krijt',mya:68,uit:66,lengte:11,hoogte:5,gewicht:250,eet:'vlees',water:false,vliegt:true,roofdier:true,pantser:false,veren:false,groep:false,tanden:0,snel:90,lijkt:'ooievaar',kenmerk:'zo groot als een klein vliegtuig',
+ weetjes:['Hij is het grootste vliegende dier ooit','Op de grond was hij zo hoog als een giraf','Hij is genoemd naar een slangengod uit Mexico'],
+ type:'flyer',c1:'#B07A8C',c2:'#855a6a'},
+{id:'pachy',naam:'Pachycephalosaurus',periode:'Krijt',mya:67,uit:66,lengte:4.5,hoogte:2,gewicht:450,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:50,snel:25,lijkt:'steenbok',kenmerk:'een schedel van 25 centimeter dik',
+ weetjes:['Zijn schedeldak was zo dik als een bowlingbal','Misschien botste hij met zijn kop zoals steenbokken doen','Zijn naam betekent dikkop-hagedis'],
+ type:'dome',c1:'#A8895C',c2:'#7E653F'},
+{id:'carno',naam:'Carnotaurus',periode:'Krijt',mya:71,uit:69,lengte:8,hoogte:3,gewicht:1500,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:60,snel:55,lijkt:'stier',kenmerk:'twee hoorns boven zijn ogen, als een stier',
+ weetjes:['Zijn naam betekent vleesetende stier','Hij was een van de snelste grote roofdino\u2019s','Zijn armpjes waren nog kleiner dan die van T. rex'],
+ type:'trex',c1:'#8C5448',c2:'#663B32'},
+{id:'comp',naam:'Compsognathus',periode:'Jura',mya:150,uit:148,lengte:1,hoogte:0.3,gewicht:3,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:60,snel:64,lijkt:'kip',kenmerk:'zo klein als een kip',
+ weetjes:['Hij is een van de kleinste dinosaurussen ooit gevonden','Hij joeg op hagedissen en insecten','Hij rende razendsnel op zijn dunne pootjes'],
+ type:'tiny',c1:'#7FA06A',c2:'#5C7A4A'},
+{id:'galli',naam:'Gallimimus',periode:'Krijt',mya:70,uit:68,lengte:6,hoogte:2,gewicht:440,eet:'alles',water:false,vliegt:false,roofdier:false,pantser:false,veren:true,groep:true,tanden:0,snel:70,lijkt:'struisvogel',kenmerk:'gebouwd als een reuzenstruisvogel',
+ weetjes:['Hij rende bijna zo snel als een renpaard','Hij had een snavel zonder tanden','Zijn naam betekent kip-nadoener'],
+ type:'ostrich',c1:'#C2A571',c2:'#977E50'},
+{id:'theri',naam:'Therizinosaurus',periode:'Krijt',mya:70,uit:68,lengte:10,hoogte:5,gewicht:5000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:true,groep:false,tanden:40,snel:15,lijkt:'luiaard',kenmerk:'klauwen van een meter lang',
+ weetjes:['Zijn klauwen waren de langste van alle dieren ooit','Toch at hij vooral planten, zoals een reuzenluiaard','Hij had waarschijnlijk een verenkleed'],
+ type:'theri',c1:'#8F8A5E',c2:'#6B6743'},
+{id:'argen',naam:'Argentinosaurus',periode:'Krijt',mya:95,uit:93,lengte:35,hoogte:8,gewicht:75000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:48,snel:7,lijkt:'olifant',kenmerk:'misschien wel het zwaarste landdier ooit',
+ weetjes:['Hij woog zoveel als twaalf olifanten samen','Eén ruggenwervel was groter dan een kind','Een baby paste in een handpalm, maar werd reusachtig'],
+ type:'sauro',c1:'#A0826B',c2:'#79604C'},
+{id:'giga',naam:'Giganotosaurus',periode:'Krijt',mya:98,uit:97,lengte:13,hoogte:4,gewicht:8500,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:true,tanden:76,snel:50,lijkt:'krokodil',kenmerk:'nog iets langer dan T. rex',
+ weetjes:['Hij joeg misschien in groep op reuzendino\u2019s','Zijn schedel was langer dan een volwassen mens','Hij leefde miljoenen jaren vóór T. rex'],
+ type:'trex',c1:'#6E7E8C',c2:'#4E5C68'},
+{id:'deino',naam:'Deinonychus',periode:'Krijt',mya:110,uit:108,lengte:3.4,hoogte:1.2,gewicht:75,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:true,groep:true,tanden:70,snel:50,lijkt:'arend',kenmerk:'een grote sikkelklauw en veren',
+ weetjes:['Zijn naam betekent verschrikkelijke klauw','Door hem ontdekten onderzoekers dat vogels familie zijn van dino\u2019s','Hij sprong op zijn prooi zoals een roofvogel'],
+ type:'raptor',c1:'#5E7A8F',c2:'#41586B'},
+{id:'ovi',naam:'Oviraptor',periode:'Krijt',mya:72,uit:70,lengte:1.6,hoogte:0.8,gewicht:30,eet:'alles',water:false,vliegt:false,roofdier:false,pantser:false,veren:true,groep:false,tanden:0,snel:40,lijkt:'kaketoe',kenmerk:'een papegaaiensnavel en een kam',
+ weetjes:['Zijn naam betekent eierendief, maar dat was een vergissing','Hij broedde juist heel zorgzaam op zijn eigen nest','Hij had veren als een grote vogel'],
+ type:'ostrich',c1:'#C97F5A',c2:'#9C5C3C'},
+{id:'proto',naam:'Protoceratops',periode:'Krijt',mya:73,uit:71,lengte:2,hoogte:0.7,gewicht:120,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:60,snel:15,lijkt:'schaap',kenmerk:'een klein nekschild zonder hoorns',
+ weetjes:['Hij was zo groot als een schaap','Zijn fossielen lagen misschien aan de basis van griffioen-verhalen','Onderzoekers vonden hem vechtend met een Velociraptor, voor altijd versteend'],
+ type:'cera',c1:'#B59A6B',c2:'#8A744D'},
+{id:'styra',naam:'Styracosaurus',periode:'Krijt',mya:75,uit:74,lengte:5.5,hoogte:1.8,gewicht:2700,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:300,snel:32,lijkt:'neushoorn',kenmerk:'een kroon van zes lange stekels rond zijn nekschild',
+ weetjes:['Zijn nekschild leek op een stralende kroon','Hij leefde in grote kuddes','Zijn neushoorn was wel een halve meter lang'],
+ type:'cera',c1:'#9C6E4A',c2:'#754F32'},
+{id:'kentro',naam:'Kentrosaurus',periode:'Jura',mya:152,uit:150,lengte:4.5,hoogte:1.5,gewicht:1100,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:true,veren:false,groep:true,tanden:60,snel:9,lijkt:'egel',kenmerk:'stekels van zijn rug tot het puntje van zijn staart',
+ weetjes:['Hij was het stekelige neefje van Stegosaurus','Zijn naam betekent stekel-hagedis','Hij werd gevonden in Tanzania, in Afrika'],
+ type:'stego',c1:'#7E6B8F',c2:'#5C4D6B'},
+{id:'apato',naam:'Apatosaurus',periode:'Jura',mya:151,uit:147,lengte:22,hoogte:5,gewicht:20000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:44,snel:10,lijkt:'olifant',kenmerk:'een dikke nek en een zweepstaart',
+ weetjes:['Vroeger noemde men hem per ongeluk Brontosaurus','Zijn voetstap deed de grond dreunen','Zijn naam betekent bedrieger-hagedis'],
+ type:'sauro',c1:'#708268',c2:'#52614C'},
+{id:'cama',naam:'Camarasaurus',periode:'Jura',mya:150,uit:145,lengte:18,hoogte:6,gewicht:18000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:52,snel:10,lijkt:'nijlpaard',kenmerk:'een korte ronde kop met grote neusgaten',
+ weetjes:['Hij is de meest gevonden reuzendino van Amerika','Zijn naam betekent hagedis met kamers, door holtes in zijn botten','Die holle botten maakten hem lichter'],
+ type:'sauro',c1:'#B09A5E',c2:'#857140'},
+{id:'cory',naam:'Corythosaurus',periode:'Krijt',mya:76,uit:75,lengte:9,hoogte:3,gewicht:3000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:300,snel:35,lijkt:'kazuaris',kenmerk:'een kam als een helm op zijn kop',
+ weetjes:['Zijn kam leek op een oude Griekse helm','Met zijn kam maakte hij diepe roepgeluiden','Hij had honderden tanden om planten te malen'],
+ type:'hadro',c1:'#4A8C7A',c2:'#326B5B'},
+{id:'maia',naam:'Maiasaura',periode:'Krijt',mya:76,uit:74,lengte:9,hoogte:2.5,gewicht:3500,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:300,snel:30,lijkt:'koe',kenmerk:'een supermama die haar nest verzorgde',
+ weetjes:['Haar naam betekent goede moeder-hagedis','Ze bouwde nesten in reuzenkolonies, als pinguïns','Babydino\u2019s bleven lang in het nest en kregen eten van mama'],
+ type:'hadro',c1:'#A8826E',c2:'#7E604F'},
+{id:'dilo',naam:'Dilophosaurus',periode:'Jura',mya:193,uit:190,lengte:7,hoogte:2.5,gewicht:400,eet:'vlees',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:true,tanden:50,snel:38,lijkt:'kraanvogel',kenmerk:'twee dunne kammen op zijn kop',
+ weetjes:['In films spuwt hij gif, maar dat is verzonnen','Hij leefde lang vóór T. rex, in de vroege Jura','Zijn dubbele kam was misschien om indruk te maken'],
+ type:'trex',c1:'#6B8F5E',c2:'#4C6B43'},
+{id:'bary',naam:'Baryonyx',periode:'Krijt',mya:128,uit:125,lengte:9,hoogte:2.7,gewicht:1700,eet:'vis',water:'half',vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:96,snel:30,lijkt:'reiger',kenmerk:'een reuzenklauw om vissen te vangen',
+ weetjes:['In zijn buik vonden onderzoekers visschubben','Zijn naam betekent zware klauw','Hij viste langs rivieren zoals een beer'],
+ type:'spino',c1:'#7E8C5E',c2:'#5C6841'},
+{id:'sucho',naam:'Suchomimus',periode:'Krijt',mya:120,uit:118,lengte:10,hoogte:3,gewicht:3000,eet:'vis',water:'half',vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:100,snel:28,lijkt:'krokodil',kenmerk:'een snuit als een krokodil',
+ weetjes:['Zijn naam betekent krokodil-nadoener','Hij had meer dan honderd tanden als haakjes','Hij leefde in de rivieren van de Sahara, toen die nog groen was'],
+ type:'spino',c1:'#90A06B',c2:'#6B7A4C'},
+{id:'troo',naam:'Troodon',periode:'Krijt',mya:70,uit:66,lengte:2.4,hoogte:0.9,gewicht:50,eet:'alles',water:false,vliegt:false,roofdier:true,pantser:false,veren:true,groep:true,tanden:120,snel:55,lijkt:'uil',kenmerk:'grote ogen en grote hersenen',
+ weetjes:['Hij was misschien de slimste dinosaurus','Met zijn grote ogen kon hij in het donker jagen','Hij broedde op zijn nest zoals een vogel'],
+ type:'raptor',c1:'#8C7A9C',c2:'#685A75'},
+{id:'micro',naam:'Microraptor',periode:'Krijt',mya:122,uit:120,lengte:0.8,hoogte:0.3,gewicht:1,eet:'vlees',water:false,vliegt:true,roofdier:true,pantser:false,veren:true,groep:false,tanden:28,snel:45,lijkt:'ekster',kenmerk:'vleugels aan armen én benen',
+ weetjes:['Hij had vier vleugels en zweefde van boom tot boom','Zijn veren glansden blauwzwart als een ekster','Hij was kleiner dan een kraai'],
+ type:'tiny',c1:'#3E4A5C',c2:'#28323F'},
+{id:'plesio',naam:'Plesiosaurus',periode:'Jura',mya:195,uit:190,lengte:3.5,hoogte:1,gewicht:450,eet:'vis',water:true,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:80,snel:15,lijkt:'zeehond',kenmerk:'een lange nek en vier flippers',
+ weetjes:['Hij is eigenlijk geen dinosaurus maar een zeereptiel','Het monster van Loch Ness lijkt op hem, maar dat is een verzinsel','Hij vloog als het ware door het water met zijn flippers'],
+ type:'marine2',c1:'#5E8FA0',c2:'#3F6B7A'},
+{id:'ichthy',naam:'Ichthyosaurus',periode:'Jura',mya:196,uit:190,lengte:3,hoogte:0.8,gewicht:90,eet:'vis',water:true,vliegt:false,roofdier:true,pantser:false,veren:false,groep:true,tanden:120,snel:36,lijkt:'dolfijn',kenmerk:'gebouwd als een dolfijn',
+ weetjes:['Hij is eigenlijk geen dinosaurus maar een zeereptiel','Zijn baby\u2019s werden levend geboren, onder water','Hij had reuzenogen om diep in zee te kijken'],
+ type:'marine',c1:'#6B8C9C',c2:'#4A6875'},
+{id:'edmon',naam:'Edmontosaurus',periode:'Krijt',mya:70,uit:66,lengte:12,hoogte:3.5,gewicht:4000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:true,tanden:1000,snel:45,lijkt:'eend',kenmerk:'een platte eendensnavel',
+ weetjes:['Hij had wel duizend tanden, het record','Hij trok in reuzenkuddes door het land','Onderzoekers vonden zelfs zijn huidafdrukken'],
+ type:'hadro',c1:'#9C8C5E',c2:'#766941'},
+{id:'dread',naam:'Dreadnoughtus',periode:'Krijt',mya:77,uit:75,lengte:26,hoogte:9,gewicht:48000,eet:'planten',water:false,vliegt:false,roofdier:false,pantser:false,veren:false,groep:false,tanden:48,snel:7,lijkt:'walvis',kenmerk:'zo zwaar dat geen roofdier hem durfde aan te vallen',
+ weetjes:['Zijn naam betekent vreest helemaal niets','Hij woog zoveel als een vol vliegtuig','Hij groeide zijn hele leven lang door'],
+ type:'sauro',c1:'#8C6E5E',c2:'#684E41'},
+{id:'eo',naam:'Eoraptor',periode:'Trias',mya:231,uit:229,lengte:1,hoogte:0.4,gewicht:10,eet:'alles',water:false,vliegt:false,roofdier:true,pantser:false,veren:false,groep:false,tanden:50,snel:40,lijkt:'hagedis',kenmerk:'een van de allereerste dinosaurussen',
+ weetjes:['Hij leefde 165 miljoen jaar vóór T. rex','Zijn naam betekent rover van de dageraad','Hij was zo groot als een kleine hond'],
+ type:'tiny',c1:'#B08A5E',c2:'#856640'},
+{id:'archa',naam:'Archaeopteryx',periode:'Jura',mya:150,uit:148,lengte:0.5,hoogte:0.25,gewicht:1,eet:'vlees',water:false,vliegt:true,roofdier:true,pantser:false,veren:true,groep:false,tanden:50,snel:30,lijkt:'merel',kenmerk:'half vogel, half dinosaurus',
+ weetjes:['Hij wordt de eerste vogel genoemd','Hij had veren én tandjes én klauwtjes aan zijn vleugels','Zijn fossiel is een van de beroemdste ter wereld'],
+ type:'tiny',c1:'#4A6B8C',c2:'#32485F'}
+];
+
+/* ================= ICONEN (inline SVG, geen emoji) ================= */
+const ICO = {
+ vlees:'<svg viewBox="0 0 48 48"><path d="M14 34 L28 20 a8 8 0 1 1 6 6 L20 40 a4 4 0 1 1 -6 -6Z" fill="#D96A5A" stroke="#8C3B30" stroke-width="2"/><circle cx="34" cy="14" r="4" fill="#FBE9E2"/></svg>',
+ plant:'<svg viewBox="0 0 48 48"><path d="M24 42 V20" stroke="#4C7A3F" stroke-width="4" stroke-linecap="round"/><path d="M24 26 C10 26 8 12 8 8 C20 8 26 14 24 26Z" fill="#6FAE5C"/><path d="M24 22 C38 22 40 10 40 6 C28 6 22 12 24 22Z" fill="#8CC76E"/></svg>',
+ vis:'<svg viewBox="0 0 48 48"><path d="M6 24 C14 14 28 12 38 22 L44 16 V32 L38 26 C28 36 14 34 6 24Z" fill="#5E9FB8" stroke="#33697E" stroke-width="2"/><circle cx="15" cy="22" r="2.4" fill="#10333F"/></svg>',
+ water:'<svg viewBox="0 0 48 48"><path d="M24 6 C32 18 38 24 38 31 a14 14 0 1 1 -28 0 C10 24 16 18 24 6Z" fill="#5EA8D8" stroke="#2F6E99" stroke-width="2"/></svg>',
+ land:'<svg viewBox="0 0 48 48"><path d="M4 38 L18 16 L28 30 L34 22 L44 38Z" fill="#8C6E4A" stroke="#5C4630" stroke-width="2"/><circle cx="38" cy="10" r="5" fill="#F4C24A"/></svg>',
+ ja:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#5FAE5F"/><path d="M14 25 L21 32 L34 17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ nee:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#E8795A"/><path d="M16 16 L32 32 M32 16 L16 32" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+ speaker:'<svg viewBox="0 0 48 48"><path d="M8 18 H16 L26 9 V39 L16 30 H8Z" fill="currentColor"/><path d="M32 16 a10 10 0 0 1 0 16 M36 11 a16 16 0 0 1 0 26" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+ speakerUit:'<svg viewBox="0 0 48 48"><path d="M8 18 H16 L26 9 V39 L16 30 H8Z" fill="currentColor"/><path d="M32 18 L42 30 M42 18 L32 30" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+ pijl:'<svg viewBox="0 0 48 48"><path d="M10 24 H36 M26 12 L38 24 L26 36" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ herhaal:'<svg viewBox="0 0 48 48"><path d="M38 22 a14 14 0 1 0 -3 14" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 10 V22 H26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ terug:'<svg viewBox="0 0 48 48"><path d="M30 10 L16 24 L30 38" stroke="#2B2419" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ fossiel:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#C9B280" stroke="#8C7546" stroke-width="2"/><path d="M24 10 a14 14 0 0 1 0 28 a10 10 0 0 1 0 -20 a6 6 0 0 1 0 12" stroke="#6B5530" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+ ei:'<svg viewBox="0 0 48 48"><path d="M24 5 C33 5 39 18 39 28 a15 15 0 0 1 -30 0 C9 18 15 5 24 5Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/><circle cx="19" cy="20" r="3" fill="#CBBC97"/><circle cx="29" cy="29" r="2.4" fill="#CBBC97"/></svg>',
+ bot:'<svg viewBox="0 0 48 48"><path d="M14 30 L30 14 a5 5 0 1 1 7 -7 a5 5 0 1 1 -3 9 L18 32 a5 5 0 1 1 -9 3 a5 5 0 1 1 5 -5Z" fill="#F2EBDA" stroke="#B0A284" stroke-width="2"/></svg>',
+ tand:'<svg viewBox="0 0 48 48"><path d="M16 8 C24 4 32 8 33 16 C34 26 28 42 25 42 C22 42 24 30 21 30 C18 30 19 42 16 42 C13 42 11 24 12 16 C12.5 11 13 9.5 16 8Z" fill="#F6F0E0" stroke="#B0A284" stroke-width="2"/></svg>',
+ schub:'<svg viewBox="0 0 48 48"><path d="M24 6 C34 14 38 22 38 29 a14 14 0 0 1 -28 0 C10 22 14 14 24 6Z" fill="#74A86B" stroke="#47703F" stroke-width="2"/><path d="M24 14 C30 19 32 24 32 28 a8 8 0 0 1 -16 0 C16 24 18 19 24 14Z" fill="#94C489"/></svg>',
+ poot:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="11" ry="9" fill="#8C7546"/><ellipse cx="11" cy="17" rx="4.5" ry="6" fill="#8C7546"/><ellipse cx="24" cy="13" rx="4.5" ry="6.5" fill="#8C7546"/><ellipse cx="37" cy="17" rx="4.5" ry="6" fill="#8C7546"/></svg>',
+ ster:'<svg viewBox="0 0 48 48"><path d="M24 4 L29.5 17 L44 18.5 L33 28 L36.5 43 L24 35.5 L11.5 43 L15 28 L4 18.5 L18.5 17Z" fill="#F4C24A" stroke="#C7901A" stroke-width="2"/></svg>',
+ vraagteken:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#D8CBA8"/><text x="24" y="33" text-anchor="middle" font-size="26" font-weight="900" fill="#6B5A33">?</text></svg>',
+ snel:'<svg viewBox="0 0 48 48"><path d="M26 4 L10 28 H22 L18 44 L38 18 H26Z" fill="#F4C24A" stroke="#C7901A" stroke-width="2" stroke-linejoin="round"/></svg>',
+ traag:'<svg viewBox="0 0 48 48"><circle cx="28" cy="28" r="13" fill="#8FB07A" stroke="#5C7A4A" stroke-width="2"/><circle cx="28" cy="28" r="6" fill="#B5CFA0"/><path d="M15 30 C8 30 6 36 10 40 L40 40 C44 36 42 30 36 30" fill="#C9A471" stroke="#8C6E42" stroke-width="2"/><circle cx="9" cy="33" r="1.8" fill="#2B2419"/></svg>',
+ veer:'<svg viewBox="0 0 48 48"><path d="M38 8 C24 10 12 22 10 38 C26 36 38 24 40 10Z" fill="#7FA8C9" stroke="#4A7396" stroke-width="2"/><path d="M12 36 C20 28 28 20 36 12" stroke="#4A7396" stroke-width="2.5" fill="none"/></svg>',
+ pantser:'<svg viewBox="0 0 48 48"><path d="M24 4 L40 10 V22 C40 33 33 41 24 44 C15 41 8 33 8 22 V10Z" fill="#8C8C9C" stroke="#5C5C6B" stroke-width="2"/><path d="M24 12 L32 15 V22 C32 28 29 33 24 35 C19 33 16 28 16 22 V15Z" fill="#B0B0BF"/></svg>',
+ badge_b:'<svg viewBox="0 0 100 100"><circle cx="50" cy="44" r="32" fill="#C98A4B" stroke="#8C5C28" stroke-width="4"/><path d="M36 70 L30 94 L50 84 L70 94 L64 70" fill="#A85C49"/><path d="M50 24 L56 38 L71 39.5 L60 49 L63.5 64 L50 56.5 L36.5 64 L40 49 L29 39.5 L44 38Z" fill="#FBE9CF"/></svg>',
+ badge_z:'<svg viewBox="0 0 100 100"><circle cx="50" cy="44" r="32" fill="#C9CDD6" stroke="#8A8FA0" stroke-width="4"/><path d="M36 70 L30 94 L50 84 L70 94 L64 70" fill="#7A8FB0"/><path d="M50 24 L56 38 L71 39.5 L60 49 L63.5 64 L50 56.5 L36.5 64 L40 49 L29 39.5 L44 38Z" fill="#fff"/></svg>',
+ badge_g:'<svg viewBox="0 0 100 100"><circle cx="50" cy="44" r="32" fill="#F4C24A" stroke="#C7901A" stroke-width="4"/><path d="M36 70 L30 94 L50 84 L70 94 L64 70" fill="#E8795A"/><path d="M50 24 L56 38 L71 39.5 L60 49 L63.5 64 L50 56.5 L36.5 64 L40 49 L29 39.5 L44 38Z" fill="#FFF6DC"/></svg>',
+ badge_l:'<svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE0C9"/><stop offset=".5" stop-color="#F4C24A"/><stop offset="1" stop-color="#E8795A"/></linearGradient></defs><circle cx="50" cy="44" r="34" fill="url(#lg)" stroke="#6B4A8C" stroke-width="4"/><path d="M34 72 L28 96 L50 85 L72 96 L66 72" fill="#6B4A8C"/><path d="M50 20 L58 38 L77 40 L63 53 L67 72 L50 62 L33 72 L37 53 L23 40 L42 38Z" fill="#fff"/></svg>'
+};
+const VONDSTEN = [
+ {id:'fossiel',naam:'Fossiel'},{id:'ei',naam:'Dino-ei'},{id:'bot',naam:'Bot'},
+ {id:'tand',naam:'Tand'},{id:'schub',naam:'Schub'},{id:'poot',naam:'Pootafdruk'}
+];
+const BADGES = [
+ {bij:5, id:'badge_b', naam:'Bronzen Dino Badge', tekst:'Vijf goede antwoorden! Jij bent een echte beginnende Dino Detective.'},
+ {bij:10,id:'badge_z', naam:'Zilveren Dino Badge', tekst:'Tien goede antwoorden! De dinosaurussen kennen jouw naam al.'},
+ {bij:15,id:'badge_g', naam:'Gouden Dino Badge', tekst:'Vijftien goede antwoorden! Jij mag mee op expeditie met de grootste ontdekkers.'},
+ {bij:20,id:'badge_l', naam:'Legendarische Dino Badge', tekst:'Twintig goede antwoorden! Jij bent een levende dino-legende.'}
+];
+
+
+// ==== js_draw.js ====
+/* ================= DINO-ILLUSTRATIES (SVG) ================= */
+function lichter(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+ r=Math.round(r+(255-r)*f);g=Math.round(g+(255-g)*f);b=Math.round(b+(255-b)*f);
+ return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');}
+
+function oog(x,y,r){return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*0.18}" cy="${y}" r="${r*0.55}" fill="#23201A"/><circle cx="${x+r*0.38}" cy="${y-r*0.3}" r="${r*0.2}" fill="#fff"/>`;}
+
+function dinoSVG(d){
+ const c1=d.c1,c2=d.c2,buik=lichter(c1,0.45),licht=lichter(c1,0.22);
+ const gid='g'+d.id;
+ const defs=`<defs>
+  <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="${licht}"/><stop offset="1" stop-color="${c1}"/>
+  </linearGradient>
+  <linearGradient id="${gid}b" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+  </linearGradient>
+ </defs>`;
+ let body='';
+ const T=d.type;
+ if(T==='trex'||T==='spino'){
+  const spino=T==='spino';
+  let extra='';
+  if(spino) extra=`<path d="M120 118 C150 38 250 38 282 112 C240 96 160 96 120 118Z" fill="url(#${gid}b)" opacity=".95"/>
+   <path d="M140 108 L150 64 M175 96 L182 52 M212 94 L216 50 M248 100 L256 60" stroke="${c2}" stroke-width="3" opacity=".5" fill="none"/>`;
+  if(d.id==='carno') extra+=`<path d="M300 64 L290 40 L308 56Z" fill="${c2}"/><path d="M330 62 L342 40 L344 60Z" fill="${c2}"/>`;
+  if(d.id==='dilo') extra+=`<path d="M298 62 C292 36 306 30 312 52Z" fill="#E08A4A"/><path d="M318 58 C314 32 328 28 332 50Z" fill="#E08A4A"/>`;
+  if(d.id==='allo') extra+=`<path d="M302 62 L298 48 L312 58Z" fill="#C76B3C"/><path d="M328 60 L330 46 L340 58Z" fill="#C76B3C"/>`;
+  const snuit=spino
+    ?`<path d="M306 76 C352 70 386 84 388 98 C388 110 350 116 312 112Z" fill="url(#${gid})"/>
+      <path d="M312 112 C350 116 384 112 386 102 L386 116 C370 126 320 124 308 116Z" fill="${buik}"/>
+      <path d="M330 110 l5 8 5 -8 5 8 5 -8 5 8 5 -8" stroke="#fff" stroke-width="3" fill="none"/>`
+    :`<path d="M300 72 C350 64 382 86 380 100 C378 112 344 118 310 112Z" fill="url(#${gid})"/>
+      <path d="M308 112 C342 118 374 114 378 104 L374 120 C358 132 318 128 304 118Z" fill="${buik}"/>
+      <path d="M324 110 l6 9 6 -9 6 9 6 -9 6 9 6 -9" stroke="#fff" stroke-width="3.5" fill="none"/>`;
+  body=`
+   <path d="M30 128 C70 108 110 124 140 142 L150 168 L96 160 C60 156 36 142 30 128Z" fill="url(#${gid}b)"/>
+   ${extra}
+   <ellipse cx="205" cy="158" rx="86" ry="56" fill="url(#${gid})"/>
+   <path d="M150 184 C190 206 250 204 280 182 C262 210 196 214 150 196Z" fill="${buik}"/>
+   <path d="M262 110 C286 70 330 58 352 78 C366 92 360 104 348 110 C330 120 300 122 278 132Z" fill="url(#${gid})"/>
+   ${snuit}
+   ${oog(318,84,11)}
+   <path d="M256 142 C268 150 272 160 268 168 L252 164Z" fill="${c2}"/>
+   <path d="M278 150 a16 12 0 0 1 14 16 l-8 8 -10 -4Z" fill="url(#${gid}b)"/>
+   <path d="M188 196 C182 222 184 236 192 238 L214 238 C214 230 206 228 204 222 L208 198Z" fill="url(#${gid}b)"/>
+   <path d="M236 192 C234 218 238 234 246 236 L268 236 C268 228 260 226 258 220 L260 196Z" fill="${c2}"/>
+   <ellipse cx="205" cy="240" rx="120" ry="8" fill="rgba(0,0,0,.12)"/>`;
+ }
+ else if(T==='raptor'||T==='tiny'||T==='ostrich'||T==='theri'||T==='dome'){
+  const klein=T==='tiny';
+  const s=klein?0.62:1, ox=klein?70:0, oy=klein?86:0;
+  const veren=d.veren;
+  let kop='', extra='';
+  if(T==='dome'){
+   kop=`<circle cx="312" cy="84" r="30" fill="url(#${gid})"/>
+     <path d="M286 60 a30 30 0 0 1 52 0 C330 48 296 48 286 60Z" fill="${c2}"/>
+     <circle cx="292" cy="56" r="4" fill="${c2}"/><circle cx="306" cy="48" r="4" fill="${c2}"/><circle cx="322" cy="50" r="4" fill="${c2}"/>
+     <path d="M320 102 C340 102 350 110 348 118 C338 124 320 122 310 114Z" fill="${buik}"/>${oog(322,84,9)}`;
+  } else if(T==='theri'){
+   kop=`<path d="M268 132 C258 84 274 50 296 44 C312 40 322 50 320 62 C318 76 300 84 292 104 L288 132Z" fill="url(#${gid})"/>
+     <path d="M298 52 C312 48 322 54 320 62 C318 70 306 70 298 64Z" fill="${buik}"/>${oog(306,58,7)}`;
+   extra=`<path d="M252 178 C262 192 268 210 264 228 M262 176 C274 190 282 208 280 226 M272 172 C286 186 296 204 296 222" stroke="${lichter(c2,0.1)}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  } else {
+   const nek=T==='ostrich'?'M262 132 C258 92 268 58 288 48':'M264 128 C264 104 274 78 292 66';
+   kop=`<path d="${nek} C306 40 322 48 322 60 C322 74 306 80 296 92 C288 102 284 118 284 134Z" fill="url(#${gid})"/>
+     <path d="M300 58 C314 52 326 58 324 66 C322 74 308 74 300 68Z" fill="${T==='ostrich'?'#E0B45C':buik}"/>
+     ${oog(306,60,7)}`;
+   if(d.id==='ovi') extra+=`<path d="M296 44 C300 30 314 30 314 44Z" fill="#D8604A"/>`;
+   if(d.id==='micro'||d.id==='archa') extra+=`<path d="M198 120 C150 84 96 84 70 104 C108 108 130 122 152 140 C168 152 188 152 198 138Z" fill="url(#${gid}b)"/>`;
+  }
+  if(veren) extra+=`<path d="M120 120 C96 104 70 104 56 116 C80 120 96 132 112 142Z" fill="${c2}"/>
+    <path d="M214 118 C206 102 188 96 176 100 C188 108 196 120 200 130Z" fill="${c2}" opacity=".7"/>`;
+  body=`<g transform="translate(${ox},${oy}) scale(${s})">
+   <path d="M36 132 C76 112 116 126 142 142 L148 164 L96 160 C62 156 42 146 36 132Z" fill="url(#${gid}b)"/>
+   <ellipse cx="200" cy="156" rx="72" ry="48" fill="url(#${gid})"/>
+   <path d="M152 178 C188 200 240 198 262 178 C248 204 184 208 152 190Z" fill="${buik}"/>
+   ${kop}${extra}
+   <path d="M186 192 C180 214 182 230 190 234 L210 234 C210 226 202 224 200 218 L204 196Z" fill="url(#${gid}b)"/>
+   <path d="M228 190 C226 214 230 230 238 232 L258 232 C258 224 250 222 248 216 L250 194Z" fill="${c2}"/>
+   ${T==='raptor'?`<path d="M196 232 l8 -10 6 10Z" fill="#E8D9B5"/><path d="M244 230 l8 -10 6 10Z" fill="#E8D9B5"/>`:''}
+   <ellipse cx="200" cy="238" rx="110" ry="8" fill="rgba(0,0,0,.12)"/></g>`;
+ }
+ else if(T==='sauro'){
+  const brach=d.id==='brach';
+  const lang=d.id==='dipl'||d.id==='apato';
+  if(brach){
+   /* Brachiosaurus: steile, bijna verticale nek en hogere voorpoten dan achterpoten */
+   body=`
+   <path d="M34 192 C72 178 112 184 140 198 L142 216 L82 214 C54 210 40 202 34 192Z" fill="url(#${gid}b)"/>
+   <path d="M130 198 C138 152 252 138 288 178 C300 196 290 218 264 224 L152 224 C130 216 122 208 130 198Z" fill="url(#${gid})"/>
+   <path d="M152 216 C198 230 246 228 264 218 C250 234 170 236 152 224Z" fill="${buik}"/>
+   <path d="M252 170 C262 122 272 70 280 36 C284 18 308 16 314 30 C320 44 306 54 302 76 C294 112 288 148 284 178Z" fill="url(#${gid})"/>
+   <ellipse cx="298" cy="32" rx="20" ry="15" fill="url(#${gid})"/>
+   <path d="M292 20 a6 4 0 0 1 10 0Z" fill="${c2}"/>
+   <path d="M286 42 C298 48 312 46 318 38 C316 50 296 54 284 48Z" fill="${buik}"/>
+   ${oog(302,28,7)}
+   <path d="M160 222 L158 248 L180 248 L182 224Z" fill="url(#${gid}b)" opacity=".9"/>
+   <path d="M236 210 L236 248 L260 248 L260 212Z" fill="url(#${gid}b)"/>
+   <path d="M256 198 L258 246 L280 246 L276 200Z" fill="${c2}"/>
+   <ellipse cx="208" cy="250" rx="125" ry="7" fill="rgba(0,0,0,.12)"/>`;
+  } else if(lang){
+   /* Diplodocus en Apatosaurus: zeer lange lage nek en een lange zweepstaart */
+   body=`
+   <path d="M2 178 C16 158 38 146 62 142 C92 138 120 150 146 168 L146 196 L84 192 C40 188 8 188 2 178Z" fill="url(#${gid}b)"/>
+   <path d="M2 178 C6 168 14 160 24 154 L10 150 C4 158 0 168 2 178Z" fill="${c2}" opacity=".6"/>
+   <ellipse cx="198" cy="184" rx="70" ry="42" fill="url(#${gid})"/>
+   <path d="M148 204 C188 222 236 220 258 202 C242 226 178 228 148 212Z" fill="${buik}"/>
+   <path d="M248 164 C268 144 298 124 328 112 C346 105 366 108 368 120 C370 132 352 137 336 143 C308 154 280 170 264 188Z" fill="url(#${gid})"/>
+   <ellipse cx="358" cy="116" rx="17" ry="12" fill="url(#${gid})"/>
+   <path d="M348 124 C358 128 370 126 374 120 C372 130 354 134 344 128Z" fill="${buik}"/>
+   ${oog(360,112,6)}
+   <path d="M168 216 L166 244 L188 244 L188 218Z" fill="url(#${gid}b)"/>
+   <path d="M224 214 L224 244 L246 244 L248 216Z" fill="${c2}"/>
+   <ellipse cx="190" cy="246" rx="140" ry="7" fill="rgba(0,0,0,.12)"/>`;
+  } else {
+   /* Argentinosaurus, Camarasaurus, Dreadnoughtus: zwaar lijf, dikke nek */
+   body=`
+   <path d="M14 110 C60 98 110 118 150 142 L150 172 L96 166 C50 160 18 134 14 110Z" fill="url(#${gid}b)"/>
+   <ellipse cx="210" cy="168" rx="94" ry="54" fill="url(#${gid})"/>
+   <path d="M150 192 C196 214 260 212 292 190 C272 218 200 222 150 204Z" fill="${buik}"/>
+   <path d="M264 134 C278 96 290 62 298 40 C306 22 332 22 338 38 C344 54 330 60 324 78 C314 104 306 130 300 150Z" fill="url(#${gid})"/>
+   <ellipse cx="318" cy="38" rx="23" ry="17" fill="url(#${gid})"/>
+   <path d="M306 48 C318 54 332 52 338 44 C336 56 316 60 304 54Z" fill="${buik}"/>
+   ${oog(322,34,7)}
+   <path d="M168 206 L164 240 L190 240 L190 208Z" fill="url(#${gid}b)"/>
+   <path d="M236 204 L234 240 L260 240 L260 206Z" fill="${c2}"/>
+   <path d="M196 210 L194 242 L218 242 L218 210Z" fill="${c2}" opacity=".8"/>
+   <ellipse cx="210" cy="244" rx="130" ry="8" fill="rgba(0,0,0,.12)"/>`;
+  }
+ }
+ else if(T==='stego'){
+  const kentro=d.id==='kentro';
+  let platen='';
+  const px=[110,150,190,228,262];
+  px.forEach((x,i)=>{
+   const h=[36,52,60,50,34][i];
+   platen+= kentro
+    ?`<path d="M${x} ${134-i*2} L${x+8} ${134-i*2-h} L${x+18} ${134-i*2}Z" fill="#C9A14A" stroke="#8C6E2A" stroke-width="2"/>`
+    :`<path d="M${x} ${136-i*2} C${x} ${136-i*2-h} ${x+30} ${136-i*2-h} ${x+30} ${136-i*2}Z" fill="#C9A14A" stroke="#8C6E2A" stroke-width="2"/>`;
+  });
+  body=`${platen}
+   <path d="M28 150 C64 132 104 138 140 152 L146 176 L92 172 C58 168 36 160 28 150Z" fill="url(#${gid}b)"/>
+   <path d="M44 142 L34 124 M62 140 L54 120" stroke="#C9A14A" stroke-width="6" stroke-linecap="round"/>
+   <path d="M110 168 C120 116 250 110 282 156 C294 174 286 198 262 206 L140 206 C118 198 106 184 110 168Z" fill="url(#${gid})"/>
+   <path d="M140 200 C190 214 240 212 262 200 C250 216 160 220 140 206Z" fill="${buik}"/>
+   <path d="M276 168 C300 162 318 168 322 180 C324 190 312 198 296 196 L276 190Z" fill="url(#${gid})"/>
+   ${oog(304,176,7)}
+   <path d="M150 200 L148 238 L170 238 L172 202Z" fill="url(#${gid}b)"/>
+   <path d="M232 200 L232 238 L254 238 L256 202Z" fill="${c2}"/>
+   <ellipse cx="195" cy="240" rx="120" ry="8" fill="rgba(0,0,0,.12)"/>`;
+ }
+ else if(T==='anky'){
+  let bulten='';
+  for(let i=0;i<5;i++){for(let j=0;j<2;j++){
+   bulten+=`<ellipse cx="${130+i*34+(j%2)*16}" cy="${132+j*22}" rx="11" ry="8" fill="${lichter(c2,0.18)}" stroke="${c2}" stroke-width="2"/>`;}}
+  body=`
+   <path d="M22 168 C46 156 76 158 104 168 L110 188 L60 188 C40 184 26 178 22 168Z" fill="url(#${gid}b)"/>
+   <circle cx="34" cy="168" r="17" fill="${lichter(c2,0.25)}" stroke="${c2}" stroke-width="3"/>
+   <path d="M104 170 C112 128 268 124 288 168 C296 186 286 204 264 210 L130 210 C110 204 98 188 104 170Z" fill="url(#${gid})"/>
+   ${bulten}
+   <path d="M130 206 C180 218 240 216 264 204 C252 220 150 224 130 210Z" fill="${buik}"/>
+   <path d="M282 172 C306 164 326 172 328 184 C330 196 316 204 298 200 L282 194Z" fill="url(#${gid})"/>
+   ${oog(310,182,7)}
+   <path d="M298 164 l6 -12 6 12Z" fill="${c2}"/>
+   <path d="M140 206 L138 236 L160 236 L162 208Z" fill="url(#${gid}b)"/>
+   <path d="M238 206 L238 236 L260 236 L262 208Z" fill="${c2}"/>
+   <ellipse cx="190" cy="238" rx="125" ry="8" fill="rgba(0,0,0,.12)"/>`;
+ }
+ else if(T==='cera'){
+  const tric=d.id==='tric', styra=d.id==='styra', proto=d.id==='proto';
+  let frill=`<path d="M252 134 C236 70 296 44 330 76 C348 94 344 122 326 138Z" fill="url(#${gid}b)" stroke="${c2}" stroke-width="3"/>`;
+  if(styra) frill+=`<path d="M262 76 L250 50 L274 64Z M286 58 L284 30 L302 54Z M314 56 L322 30 L330 56Z" fill="${c2}"/>`;
+  if(proto) frill=`<path d="M262 130 C252 86 298 68 324 92 C336 104 334 124 322 136Z" fill="url(#${gid}b)" stroke="${c2}" stroke-width="3"/>`;
+  let horens='';
+  if(tric) horens=`<path d="M302 96 C304 60 312 36 328 24 C332 50 324 82 314 104Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/>
+    <path d="M326 102 C332 70 346 46 364 36 C362 62 348 92 336 112Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/>
+    <path d="M356 126 C372 114 386 112 392 118 C386 132 372 142 360 142Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/>`;
+  if(styra) horens=`<path d="M348 122 C360 110 372 106 380 108 C374 120 364 130 356 134Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/>`;
+  body=`
+   <path d="M28 158 C62 142 100 146 134 158 L140 182 L84 180 C54 176 34 168 28 158Z" fill="url(#${gid}b)"/>
+   <ellipse cx="200" cy="172" rx="84" ry="50" fill="url(#${gid})"/>
+   <path d="M140 196 C186 216 244 214 270 194 C254 220 168 224 140 206Z" fill="${buik}"/>
+   ${frill}
+   <path d="M300 102 C336 100 364 118 366 136 C368 152 348 162 322 158 C300 154 288 142 288 126Z" fill="url(#${gid})"/>
+   <path d="M356 140 C368 142 374 150 370 156 C362 160 350 156 346 150Z" fill="${lichter(c2,0.1)}"/>
+   ${horens}
+   ${oog(322,120,9)}
+   <path d="M162 208 L160 238 L182 238 L184 210Z" fill="url(#${gid}b)"/>
+   <path d="M232 206 L232 238 L254 238 L256 208Z" fill="${c2}"/>
+   <ellipse cx="200" cy="240" rx="120" ry="8" fill="rgba(0,0,0,.12)"/>`;
+ }
+ else if(T==='hadro'){
+  let kam='';
+  if(d.id==='para') kam=`<path d="M316 74 C298 52 266 36 230 32 C228 22 238 16 250 18 C292 26 322 46 336 68 C334 76 324 80 316 74Z" fill="#D8784A" stroke="#A04E28" stroke-width="2.5"/>
+    <path d="M244 30 C280 36 308 52 324 70" stroke="#A04E28" stroke-width="2" fill="none" opacity=".6"/>`;
+  if(d.id==='cory') kam=`<path d="M302 72 C292 36 330 28 340 54 C344 68 332 78 318 78Z" fill="#D8784A" stroke="#A04E28" stroke-width="2.5"/>`;
+  if(d.id==='maia') kam=`<path d="M312 66 C314 56 326 56 328 66Z" fill="${c2}"/>`;
+  const snavel=d.id==='edmon'
+    ?`<path d="M338 86 C364 82 382 92 382 102 C382 112 360 116 340 110Z" fill="${lichter('#B59A6B',0.25)}" stroke="#8C744A" stroke-width="2"/>
+      <path d="M342 100 C356 104 372 104 380 100" stroke="#8C744A" stroke-width="2" fill="none"/>`
+    :`<path d="M340 86 C360 84 374 92 374 100 C374 108 358 112 342 108Z" fill="${lichter('#B59A6B',0.2)}" stroke="#8C744A" stroke-width="2"/>`;
+  const duim=d.id==='igua'?`<path d="M242 176 L232 158 L252 168Z" fill="#EFE6CF" stroke="#B5A581" stroke-width="2"/>`:'';
+  body=`
+   <path d="M32 134 C72 116 112 128 142 146 L150 170 L96 164 C60 160 40 148 32 134Z" fill="url(#${gid}b)"/>
+   <ellipse cx="205" cy="160" rx="84" ry="54" fill="url(#${gid})"/>
+   <path d="M150 186 C192 208 252 206 280 184 C262 212 196 216 150 198Z" fill="${buik}"/>
+   <path d="M262 122 C272 92 290 72 312 68 C330 66 344 76 344 88 C344 102 326 108 312 118 C298 128 288 140 282 152Z" fill="url(#${gid})"/>
+   ${kam}${snavel}
+   ${oog(318,86,9)}
+   ${duim}
+   <path d="M188 196 C182 220 184 234 192 236 L214 236 C214 228 206 226 204 220 L208 198Z" fill="url(#${gid}b)"/>
+   <path d="M236 192 C234 218 238 232 246 234 L268 234 C268 226 260 224 258 218 L260 196Z" fill="${c2}"/>
+   <ellipse cx="205" cy="238" rx="120" ry="8" fill="rgba(0,0,0,.12)"/>`;
+ }
+ else if(T==='flyer'){
+  const quet=d.id==='quet';
+  const kam=quet?`<path d="M286 70 C292 56 304 50 312 52 C306 62 298 70 292 76Z" fill="${c2}"/>`
+              :`<path d="M286 66 C272 48 270 30 280 22 C292 32 296 50 296 64Z" fill="url(#${gid}b)" stroke="${c2}" stroke-width="2"/>`;
+  body=`
+   <path d="M196 120 C140 64 70 52 28 74 C84 84 120 108 156 140 C140 110 96 92 60 88 C110 80 160 96 196 134Z" fill="url(#${gid}b)"/>
+   <path d="M214 120 C262 62 330 48 372 68 C318 80 282 104 248 138 C262 110 304 90 340 86 C292 78 244 94 212 134Z" fill="url(#${gid}b)"/>
+   <ellipse cx="206" cy="146" rx="46" ry="34" fill="url(#${gid})"/>
+   <path d="M172 158 C196 174 226 172 240 158 C230 180 184 182 172 166Z" fill="${buik}"/>
+   <path d="M236 122 C250 100 268 84 286 78 C300 74 310 80 310 90 C310 100 296 104 286 110 C272 118 258 128 250 138Z" fill="url(#${gid})"/>
+   ${kam}
+   <path d="M300 92 C326 88 348 96 350 104 C350 112 326 114 304 108Z" fill="${lichter(c1,0.15)}" stroke="${c2}" stroke-width="2"/>
+   ${oog(292,90,7)}
+   <path d="M192 176 L186 210 L198 210 L202 180Z" fill="url(#${gid}b)"/>
+   <path d="M222 176 L222 210 L234 210 L236 180Z" fill="${c2}"/>
+   <ellipse cx="206" cy="214" rx="90" ry="7" fill="rgba(0,0,0,.10)"/>`;
+ }
+ else if(T==='marine'||T==='marine2'){
+  const plesio=T==='marine2';
+  const golven=`<path d="M10 212 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#BFE3EE" stroke-width="6" fill="none" opacity=".8"/>
+    <path d="M0 222 q22 -10 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0 t44 0" stroke="#8FC8DC" stroke-width="8" fill="none" opacity=".6"/>`;
+  if(plesio){
+   body=`${golven}
+    <ellipse cx="190" cy="178" rx="78" ry="40" fill="url(#${gid})"/>
+    <path d="M124 188 C160 204 230 204 252 186 C236 210 150 212 124 196Z" fill="${buik}"/>
+    <path d="M250 168 C268 130 284 96 296 76 C302 64 322 64 326 76 C330 88 318 96 312 110 C302 134 292 156 286 174Z" fill="url(#${gid})"/>
+    <ellipse cx="312" cy="74" rx="18" ry="13" fill="url(#${gid})"/>
+    ${oog(316,70,6)}
+    <path d="M86 178 C66 168 48 168 38 176 C52 184 70 188 84 188Z" fill="url(#${gid}b)"/>
+    <path d="M150 208 C136 224 118 230 104 228 C116 216 130 210 142 204Z" fill="url(#${gid}b)"/>
+    <path d="M226 208 C216 226 200 232 186 230 C196 218 210 210 220 204Z" fill="${c2}"/>`;
+  } else {
+   body=`${golven}
+    <path d="M52 170 C56 150 70 142 84 146 C76 158 74 168 76 178 C66 180 56 178 52 170Z" fill="url(#${gid}b)"/>
+    <path d="M70 168 C110 128 230 124 296 152 C322 162 330 178 322 190 C306 210 230 216 160 206 C110 198 76 186 70 168Z" fill="url(#${gid})"/>
+    <path d="M120 196 C180 212 260 212 304 192 C284 214 180 220 120 204Z" fill="${buik}"/>
+    <path d="M296 152 C330 144 356 150 360 162 C362 172 348 180 326 180 L310 174Z" fill="url(#${gid})"/>
+    <path d="M316 170 l6 8 6 -8 6 8 6 -8" stroke="#fff" stroke-width="3" fill="none"/>
+    ${oog(310,156,8)}
+    <path d="M150 196 C140 214 124 222 110 220 C120 206 134 198 144 192Z" fill="${c2}"/>
+    <path d="M196 134 C204 118 218 112 230 114 C222 126 212 134 204 140Z" fill="${c2}"/>`;
+  }
+ }
+ return `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${d.naam}">${defs}${body}</svg>`;
+}
+
+/* Skelet voor het museum: groeit mee met het aantal botten */
+function skeletSVG(delen){
+ const stap=[
+  '<ellipse cx="180" cy="92" rx="60" ry="8" fill="#EFE6CF"/>',
+  '<path d="M120 92 C100 84 78 82 60 88" stroke="#EFE6CF" stroke-width="8" fill="none" stroke-linecap="round"/>',
+  '<path d="M240 92 C258 80 272 64 280 48" stroke="#EFE6CF" stroke-width="8" fill="none" stroke-linecap="round"/>',
+  '<ellipse cx="290" cy="40" rx="22" ry="14" fill="#EFE6CF"/><circle cx="296" cy="38" r="4" fill="#1E1A12"/>',
+  '<path d="M150 98 L146 128 M154 128 L162 98" stroke="#EFE6CF" stroke-width="7" stroke-linecap="round"/>',
+  '<path d="M206 98 L202 128 M210 128 L218 98" stroke="#EFE6CF" stroke-width="7" stroke-linecap="round"/>',
+  '<path d="M140 78 L140 60 M160 76 L160 56 M180 74 L180 54 M200 76 L200 56 M220 78 L220 60" stroke="#EFE6CF" stroke-width="5" stroke-linecap="round"/>',
+  '<path d="M130 92 a50 26 0 0 0 100 0" stroke="#EFE6CF" stroke-width="5" fill="none"/>'
+ ];
+ let inhoud='';
+ for(let i=0;i<Math.min(delen,stap.length);i++) inhoud+=stap[i];
+ if(delen>=stap.length) inhoud+='<text x="180" y="150" text-anchor="middle" font-size="15" font-weight="900" fill="#F4C24A">Skelet compleet</text>';
+ return `<svg viewBox="0 0 360 160">${inhoud||'<text x="180" y="86" text-anchor="middle" font-size="14" fill="#9C8C6B">Verzamel botten om het skelet op te bouwen</text>'}</svg>`;
+}
+
+
+// ==== js_vragen.js ====
+/* ================= AUDIO ================= */
+let geluidAan=true, audioCtx=null, sfeerNode=null, vogelTimer=null;
+function ctx(){ if(!audioCtx){ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return audioCtx; }
+function toon(freq,duur,type,vol,start){const c=ctx();if(!c||!geluidAan)return;
+ const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=freq;
+ const t=c.currentTime+(start||0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.18,t+0.02);
+ g.gain.exponentialRampToValueAtTime(0.001,t+duur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+duur+0.05);}
+function geluidGoed(){[523,659,784,1047].forEach((f,i)=>toon(f,0.3,'triangle',0.16,i*0.09));}
+function geluidFout(){toon(330,0.25,'sine',0.12,0);toon(262,0.35,'sine',0.12,0.18);}
+function geluidKlik(){toon(700,0.07,'square',0.05,0);}
+function geluidBadge(){[392,523,659,784,1047,1319].forEach((f,i)=>toon(f,0.45,'triangle',0.15,i*0.11));}
+function geluidBrul(){const c=ctx();if(!c||!geluidAan)return;
+ const t=c.currentTime;
+ const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+ o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(45,t+0.7);
+ f.type='lowpass';f.frequency.value=300;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.08);g.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+ o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+0.9);
+ const n=c.createBufferSource(),buf=c.createBuffer(1,c.sampleRate*0.8,c.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=220;
+ const ng=c.createGain();ng.gain.setValueAtTime(0.05,t);ng.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+ n.buffer=buf;n.connect(nf).connect(ng).connect(c.destination);n.start(t);}
+function geluidTjilp(){if(!geluidAan)return;const f=1400+Math.random()*900;
+ toon(f,0.09,'sine',0.03,0);toon(f*1.25,0.09,'sine',0.03,0.1);if(Math.random()<0.5)toon(f*1.1,0.08,'sine',0.025,0.22);}
+function sfeerStart(){const c=ctx();if(!c||sfeerNode)return;
+ const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+ const g=c.createGain();g.gain.value=0.014;
+ src.connect(f).connect(g).connect(c.destination);src.start();
+ sfeerNode={src,g};
+ vogelTimer=setInterval(()=>{if(geluidAan&&Math.random()<0.6)geluidTjilp();},3500);}
+function sfeerVolume(){if(sfeerNode)sfeerNode.g.gain.value=geluidAan?0.014:0;}
+let nlStem=null;
+function kiesStem(){const s=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('nl'));
+ nlStem=s.find(v=>v.lang.toLowerCase().includes('be'))||s[0]||null;}
+if('speechSynthesis' in window){kiesStem();speechSynthesis.onvoiceschanged=kiesStem;}
+function spreek(tekst){ if(!geluidAan||!('speechSynthesis' in window))return;
+ try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(tekst);u.lang=(nlStem&&nlStem.lang)||'nl-BE';
+  if(nlStem)u.voice=nlStem;u.rate=0.95;u.pitch=1.05;speechSynthesis.speak(u);}catch(e){}}
+
+/* ================= VRAGENMOTOR ================= */
+/* niveau 1 = 4-6 jaar (2 opties), niveau 2 = 7-8 jaar (3 opties), niveau 3 = 9-10 jaar (4 opties) */
+function hussel(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function kies(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function janee(vraag,spreektekst,isJa,uitleg){
+ return {tekst:vraag,spreek:spreektekst||vraag,
+  opties:[{label:'Ja',icoon:'ja'},{label:'Nee',icoon:'nee'}],juist:isJa?0:1,uitleg};}
+function meerkeuze(vraag,goed,fouten,n,uitleg,iconen){
+ const distract=hussel(fouten.filter(f=>f!==goed && f!==undefined)).slice(0,n-1);
+ const alle=hussel([goed,...distract]);
+ return {tekst:vraag,spreek:vraag,
+  opties:alle.map(o=>({label:String(o),icoon:iconen?iconen[o]:null})),
+  juist:alle.indexOf(goed),uitleg};}
+
+const GENERATOREN=[
+ {key:'voeding',niveau:[1,2,3],kan:d=>!d.vliegt,maak:(d,n)=>{
+   if(n===1){
+     if(d.eet==='vis') return janee('Eet deze dino graag visjes?',null,true,`${d.naam} was dol op vis.`);
+     if(d.eet==='alles') return janee('Eet deze dino planten?',null,true,`${d.naam} at planten én kleine dieren, allebei.`);
+     const o=[{label:'Vlees',icoon:'vlees'},{label:'Planten',icoon:'plant'}];
+     return {tekst:'Wat eet deze dino?',spreek:'Wat eet deze dino? Vlees of planten?',
+      opties:o,juist:d.eet==='vlees'?0:1,uitleg:`${d.naam} at vooral ${d.eet}.`};
+   }
+   const labels={vlees:'Vlees',planten:'Planten',vis:'Vooral vis',alles:'Planten én vlees'};
+   const iconen={'Vlees':'vlees','Planten':'plant','Vooral vis':'vis','Planten én vlees':'vraagteken'};
+   const goed=labels[d.eet];
+   return meerkeuze('Wat at deze dinosaurus het liefst?',goed,Object.values(labels),n===2?3:4,
+    `${d.naam} at vooral ${d.eet==='alles'?'planten én vlees':d.eet}.`,iconen);
+ }},
+ {key:'roof',niveau:[1,2],kan:d=>true,maak:(d,n)=>
+   janee('Jaagt deze dino op andere dieren?','Jaagt deze dino op andere dieren?',d.roofdier,
+    d.roofdier?`Ja, ${d.naam} was een echte jager.`:`Nee, ${d.naam} joeg niet, hij at ${d.eet==='planten'?'planten':'iets anders'}.`)},
+ {key:'bus',niveau:[1,2,3],kan:d=>Math.abs(d.lengte-12)>=2.5&&!d.vliegt,maak:(d)=>
+   janee('Is deze dino langer dan een autobus?','Is deze dino langer dan een autobus?',d.lengte>12,
+    `${d.naam} was ongeveer ${d.lengte} meter lang. Een bus is 12 meter.`)},
+ {key:'huis',niveau:[1,2,3],kan:d=>(d.hoogte<=6||d.hoogte>=12)&&!d.vliegt&&!d.water,maak:(d)=>
+   janee('Is deze dino hoger dan een huis?','Is deze dino hoger dan een huis?',d.hoogte>10,
+    `${d.naam} was zo'n ${d.hoogte} meter hoog. Een huis is ongeveer 10 meter.`)},
+ {key:'flat',niveau:[2,3],kan:d=>d.hoogte>=5,maak:(d)=>
+   janee('Is deze dino hoger dan een flatgebouw?',null,false,
+    `Knap bedacht, maar nee: zelfs ${d.naam} haalde geen flatgebouw van 30 meter. Hij was ${d.hoogte} meter hoog.`)},
+ {key:'oud',niveau:[2,3],kan:d=>Math.abs(d.mya-100)>=12,maak:(d)=>
+   janee('Leefde deze dino meer dan 100 miljoen jaar geleden?',null,d.mya>100,
+    `${d.naam} leefde ongeveer ${d.mya} miljoen jaar geleden.`)},
+ {key:'voorTrex',niveau:[2,3],kan:d=>d.id!=='trex'&&Math.abs(d.mya-67)>=5,maak:(d)=>
+   janee('Leefde deze dino vóór de T. rex?',null,d.mya>72,
+    d.mya>72?`Ja, ${d.naam} leefde al ${d.mya-67} miljoen jaar eerder dan T. rex.`:`Nee, ${d.naam} en T. rex leefden ongeveer in dezelfde tijd.`)},
+ {key:'land',niveau:[1,2],kan:d=>!d.vliegt&&d.water!=='half',maak:(d)=>
+   janee('Leefde deze dino op het land?','Leefde deze dino op het land?',!d.water,
+    d.water?`Nee, ${d.naam} leefde in het water.`:`Ja, ${d.naam} was een echt landdier.`)},
+ {key:'waterdier',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Leefde deze dino vooral in het water?','Leefde deze dino vooral in het water?',d.water===true,
+    d.water===true?`Ja, ${d.naam} was een echte zwemmer.`:
+    d.water==='half'?`Bijna: ${d.naam} leefde op het land, maar viste graag in rivieren.`:
+    `Nee, ${d.naam} leefde op het land.`)},
+ {key:'schubben',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Had deze dino schubben?','Had deze dino schubben?',!d.veren,
+    d.veren?`Nee, ${d.naam} had veren, net als een vogel.`:`Ja, ${d.naam} had een huid met schubben.`)},
+ {key:'veren',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Had deze dino veren?','Had deze dino veren?',d.veren,
+    d.veren?`Ja, ${d.naam} had echte veren.`:`Nee, ${d.naam} had geen veren maar schubben.`)},
+ {key:'pantser',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Had deze dino een pantser?','Had deze dino een pantser?',d.pantser,
+    d.pantser?`Ja, ${d.naam} droeg een sterk pantser.`:`Nee, ${d.naam} had geen pantser.`)},
+ {key:'lijkt',niveau:[2,3],kan:d=>true,maak:(d,n)=>{
+   const andere=DINOS.map(x=>x.lijkt).filter(x=>x!==d.lijkt);
+   return meerkeuze('Op welk dier van nu lijkt deze dino het meest?',d.lijkt,andere,n===2?3:4,
+    `${d.naam} lijkt nog het meest op een ${d.lijkt}: ${d.kenmerk}.`);
+ }},
+ {key:'paard',niveau:[2,3],kan:d=>!d.vliegt&&d.water!==true&&(d.snel>=58||d.snel<=45),maak:(d)=>
+   janee('Kon deze dino sneller lopen dan een paard?',null,d.snel>55,
+    `${d.naam} liep ongeveer ${d.snel} kilometer per uur. Een paard haalt zo'n 55 tot 70.`)},
+ {key:'tanden',niveau:[2,3],kan:d=>true,maak:(d,n)=>{
+   const echte=d.tanden;
+   let opties;
+   if(echte===0){opties=['Geen tanden','Ongeveer 60','Meer dan 500','Ongeveer 10'];
+     return meerkeuze('Hoeveel tanden had deze dino?','Geen tanden',opties,n===2?3:4,
+      `${d.naam} had een snavel zonder tanden.`);}
+   const goed=echte>=500?'Meer dan 500':echte>=150?'Ongeveer 300':echte>=40?'Ongeveer '+(Math.round(echte/10)*10):'Ongeveer '+echte;
+   const fouten=['Geen tanden','Ongeveer 10','Ongeveer 60','Ongeveer 300','Meer dan 500','Ongeveer 100'].filter(x=>x!==goed);
+   return meerkeuze('Hoeveel tanden had deze dino ongeveer?',goed,fouten,n===2?3:4,
+    `${d.naam} had ongeveer ${echte} tanden.`);
+ }},
+ {key:'periode',niveau:[2,3],kan:d=>true,maak:(d,n)=>{
+   const fouten=['Trias','Jura','Krijt','IJstijd'].filter(x=>x!==d.periode);
+   return meerkeuze('In welke tijd leefde deze dino?',d.periode,fouten,n===2?3:4,
+    `${d.naam} leefde in het ${d.periode}, zo'n ${d.mya} miljoen jaar geleden.`);
+ }},
+ {key:'olifant',niveau:[2,3],kan:d=>Math.abs(d.gewicht-5000)>=1800,maak:(d)=>
+   janee('Was deze dino zwaarder dan een olifant?',null,d.gewicht>5000,
+    `${d.naam} woog ongeveer ${d.gewicht>=1000?Math.round(d.gewicht/1000)+' duizend':d.gewicht} kilogram. Een olifant weegt zo'n 5 duizend kilogram.`)},
+ {key:'vliegen',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Kon deze dino vliegen?','Kon deze dino vliegen?',d.vliegt,
+    d.vliegt?`Ja, hij zweefde door de prehistorische lucht.`:`Nee, ${d.naam} bleef met zijn poten op de grond.`)},
+ {key:'zwemmen',niveau:[1,2,3],kan:d=>true,maak:(d)=>
+   janee('Kon deze dino goed zwemmen?','Kon deze dino goed zwemmen?',!!d.water,
+    d.water?`Ja, ${d.naam} voelde zich thuis in het water.`:`Nee, ${d.naam} bleef liever op het droge.`)},
+ {key:'groep',niveau:[2,3],kan:d=>true,maak:(d)=>
+   janee('Leefde deze dino in een groep?',null,d.groep,
+    d.groep?`Ja, ${d.naam} leefde samen met soortgenoten.`:`Nee, voor zover we weten leefde ${d.naam} liever alleen.`)},
+ {key:'hoorns',niveau:[2,3],kan:d=>['tric','styra','carno'].includes(d.id),maak:(d,n)=>
+   meerkeuze('Waarvoor gebruikte deze dino zijn hoorns?','Om zich te verdedigen en indruk te maken',
+    ['Om gaten te graven','Om bomen om te duwen','Om mee te zwemmen','Om eten aan te prikken'],n===2?3:4,
+    `Met zijn hoorns verdedigde ${d.naam} zich en maakte hij indruk op andere dino's.`)},
+ {key:'neklang',niveau:[2,3],kan:d=>d.type==='sauro',maak:(d,n)=>
+   meerkeuze('Waarom had deze dino zo\u2019n lange nek?','Om blaadjes hoog in de bomen te eten',
+    ['Om sneller te lopen','Om beter te horen','Om vissen te vangen','Om mee te slaan'],n===2?3:4,
+    `Met zijn lange nek kon ${d.naam} bij blaadjes waar geen ander dier bij kon.`)},
+ {key:'kam',niveau:[2,3],kan:d=>['para','cory'].includes(d.id),maak:(d,n)=>
+   meerkeuze('Waarvoor gebruikte deze dino de kam op zijn kop?','Om geluiden mee te maken, als een trompet',
+    ['Om mee te vechten','Om eten in te bewaren','Om mee te vliegen','Als paraplu'],n===2?3:4,
+    `Door zijn holle kam kon ${d.naam} luid toeteren naar zijn kudde.`)},
+ {key:'echtedino',niveau:[3],kan:d=>['pter','mosa','plesio','ichthy','quet'].includes(d.id),maak:(d)=>
+   janee('Strikvraag: is dit eigenlijk een échte dinosaurus?',null,false,
+    `${d.naam} is geen echte dinosaurus, maar een ${d.vliegt?'vliegend reptiel':'zeereptiel'} uit dezelfde tijd.`)}
+];
+
+function maakVraag(d,niveau,gebruikt){
+ const n=niveau;
+ const kandidaten=GENERATOREN.filter(g=>g.niveau.includes(n)&&g.kan(d)&&!gebruikt.includes(g.key));
+ const pool=kandidaten.length?kandidaten:GENERATOREN.filter(g=>g.niveau.includes(n)&&g.kan(d));
+ const gekozen=kies(pool);
+ const v=gekozen.maak(d,n);
+ v.key=gekozen.key;
+ return v;
+}
+
+
+// ==== js_spel.js ====
+/* ================= SFEERLAAG ================= */
+function bouwSfeer(){
+ const s=document.getElementById('sfeer');
+ s.appendChild(Object.assign(document.createElement('div'),{className:'zon'}));
+ for(let i=0;i<4;i++){
+  const w=document.createElement('div');w.className='wolk';
+  const sch=0.7+Math.random()*1.1;
+  w.style.top=(4+Math.random()*26)+'%';
+  w.style.animationDuration=(50+Math.random()*50)+'s';
+  w.style.animationDelay=(-Math.random()*60)+'s';
+  w.innerHTML=`<svg width="${170*sch}" height="${60*sch}" viewBox="0 0 170 60"><ellipse cx="50" cy="40" rx="44" ry="18" fill="#EAF2EC"/><ellipse cx="95" cy="30" rx="38" ry="20" fill="#F4F8F2"/><ellipse cx="130" cy="42" rx="34" ry="15" fill="#EAF2EC"/></svg>`;
+  s.appendChild(w);
+ }
+ for(let i=0;i<9;i++){
+  const v=document.createElement('div');v.className='varen';
+  const h=70+Math.random()*120;
+  v.style.left=(Math.random()*100)+'%';
+  v.style.animationDelay=(-Math.random()*5)+'s';
+  v.innerHTML=`<svg width="${h*0.55}" height="${h}" viewBox="0 0 60 100"><path d="M30 100 C30 60 30 30 30 10" stroke="#082420" stroke-width="5" fill="none"/><path d="M30 18 C16 14 8 4 6 0 M30 18 C44 14 52 4 54 0 M30 38 C14 34 6 26 2 20 M30 38 C46 34 54 26 58 20 M30 60 C14 58 6 50 2 44 M30 60 C46 58 54 50 58 44 M30 82 C16 80 8 74 4 68 M30 82 C44 80 52 74 56 68" stroke="#082420" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg>`;
+  s.appendChild(v);
+ }
+}
+
+/* ================= TOESTAND ================= */
+const spel={
+ niveau:0, aantal:0, ronde:[], index:0, score:0, klaar:false,
+ vondsten:{fossiel:0,ei:0,bot:0,tand:0,schub:0,poot:0},
+ badges:[], ontdekt:{}, weetjesRonde:[], eiUitgekomen:0, vorigScherm:'start',
+ gebruikteVragen:[]
+};
+const $=id=>document.getElementById(id);
+function toonScherm(naam){
+ document.querySelectorAll('.scherm').forEach(s=>s.classList.remove('actief'));
+ $(naam).classList.add('actief');
+}
+
+/* ================= STARTSCHERM ================= */
+const LEEFTIJDEN=[
+ {n:1,label:'4 - 6 jaar',sub:'grote plaatjes'},
+ {n:2,label:'7 - 8 jaar',sub:'echte ontdekker'},
+ {n:3,label:'9 - 10 jaar',sub:'dino-expert'}
+];
+function bouwStart(){
+ const lk=$('leeftijdKeuze');
+ LEEFTIJDEN.forEach(o=>{
+  const b=document.createElement('button');b.className='keuzeknop';
+  b.innerHTML=`${o.label}<small>${o.sub}</small>`;
+  b.onclick=()=>{geluidKlik();spel.niveau=o.n;
+   lk.querySelectorAll('button').forEach(x=>x.classList.remove('geselecteerd'));
+   b.classList.add('geselecteerd');controleerStart();};
+  lk.appendChild(b);
+ });
+ const ak=$('aantalKeuze');
+ [5,10,15,20].forEach(n=>{
+  const b=document.createElement('button');b.className='keuzeknop';
+  b.innerHTML=`${n}<small>dino-vragen</small>`;
+  b.onclick=()=>{geluidKlik();spel.aantal=n;
+   ak.querySelectorAll('button').forEach(x=>x.classList.remove('geselecteerd'));
+   b.classList.add('geselecteerd');controleerStart();};
+  ak.appendChild(b);
+ });
+ $('startKnop').innerHTML=`Start het avontuur ${ICO.pijl}`;
+ $('startKnop').onclick=()=>{ctx();sfeerStart();startRonde();};
+ const sd=kies(DINOS.filter(d=>['trex','tric','brach','steg','para'].includes(d.id)));
+ $('startDino').innerHTML=dinoSVG(sd);
+}
+function controleerStart(){ $('startKnop').disabled=!(spel.niveau&&spel.aantal); }
+
+/* ================= SPELVERLOOP ================= */
+function startRonde(){
+ spel.ronde=hussel(DINOS).slice(0,spel.aantal);
+ spel.index=0; spel.score=0; spel.klaar=false; spel.weetjesRonde=[]; spel.gebruikteVragen=[];
+ toonScherm('spel');
+ werkTellersBij();
+ toonVraag();
+}
+function werkTellersBij(){
+ $('vraagTeller').innerHTML=`${ICO.vraagteken} Vraag ${Math.min(spel.index+1,spel.aantal)} van ${spel.aantal}`;
+ const tot=Object.values(spel.vondsten).reduce((a,b)=>a+b,0);
+ $('vondstPil').innerHTML=`${ICO.fossiel} <span id="vondstAantal">${tot}</span> schatten`;
+ $('voortgangBalk').style.width=(spel.index/spel.aantal*100)+'%';
+ $('geluidKnop').innerHTML=geluidAan?ICO.speaker:ICO.speakerUit;
+ $('geluidKnop').classList.toggle('uit',!geluidAan);
+}
+let huidigeVraag=null, huidigeDino=null;
+function toonVraag(){
+ huidigeDino=spel.ronde[spel.index];
+ huidigeVraag=maakVraag(huidigeDino,spel.niveau,spel.gebruikteVragen);
+ spel.gebruikteVragen.push(huidigeVraag.key);
+ if(spel.gebruikteVragen.length>6)spel.gebruikteVragen.shift();
+
+ const houder=$('dinoHouder');
+ houder.innerHTML=dinoSVG(huidigeDino);
+ houder.classList.remove('dino-binnenkomst');void houder.offsetWidth;
+ houder.classList.add('dino-binnenkomst');
+ $('naamplaat').textContent=huidigeDino.naam;
+ geluidBrul();
+
+ $('vraagTekst').textContent=huidigeVraag.tekst;
+ $('feedback').textContent='';$('feedback').className='feedbackstrook';
+ $('weetje').style.display='none';
+ $('volgendeKnop').style.display='none';
+
+ const ant=$('antwoorden');
+ ant.className='antwoorden k'+huidigeVraag.opties.length;
+ ant.innerHTML='';
+ huidigeVraag.opties.forEach((o,i)=>{
+  const b=document.createElement('button');b.className='antwoord';
+  b.innerHTML=(o.icoon&&ICO[o.icoon]?ICO[o.icoon]:'')+`<span>${o.label}</span>`;
+  b.onclick=()=>beantwoord(i,b);
+  ant.appendChild(b);
+ });
+ werkTellersBij();
+ const voorlees=`Dit is de ${huidigeDino.naam}. ${huidigeVraag.spreek}`;
+ $('luisterKnop').innerHTML=ICO.speaker;
+ $('luisterKnop').onclick=()=>spreek(voorlees);
+ if(spel.niveau===1) setTimeout(()=>spreek(voorlees),700);
+}
+const GOEDZINNEN=['Geweldig!','Jij bent een echte Dino Detective!','Dat wist je perfect!','Fantastisch ontdekt!','Wauw, knap gevonden!','Super gedaan!'];
+const FOUTZINNEN=['Bijna goed!','Dat was een slimme poging!','We leren iets nieuws!','Goed geprobeerd!','Knap nagedacht!'];
+function beantwoord(i,knop){
+ if(!huidigeVraag)return;
+ const v=huidigeVraag;huidigeVraag=null;
+ const knoppen=[...$('antwoorden').children];
+ knoppen.forEach(b=>b.disabled=true);
+ const goed=i===v.juist;
+ const fb=$('feedback');
+ if(goed){
+  spel.score++;
+  knop.classList.add('goed');
+  fb.textContent=kies(GOEDZINNEN);fb.className='feedbackstrook goed';
+  geluidGoed();confetti();
+  geefBeloning(knop);
+  if(!spel.ontdekt[huidigeDino.id])spel.ontdekt[huidigeDino.id]=true;
+ } else {
+  knop.classList.add('fout');
+  knoppen[v.juist].classList.add('toon-goed');
+  fb.textContent=kies(FOUTZINNEN)+' Het juiste antwoord was: '+v.opties[v.juist].label;
+  fb.className='feedbackstrook fout';
+  geluidFout();
+ }
+ const w=$('weetje');
+ let wtekst='<b>Goed om te weten:</b> '+v.uitleg;
+ if(spel.niveau===3){const extra=kies(huidigeDino.weetjes);wtekst+='<br><b>Extra weetje:</b> '+extra;spel.weetjesRonde.push(extra);}
+ else spel.weetjesRonde.push(v.uitleg);
+ w.innerHTML=wtekst;w.style.display='block';
+ if(spel.niveau===1)setTimeout(()=>spreek(fb.textContent+'. '+v.uitleg),400);
+
+ spel.index++;
+ $('voortgangBalk').style.width=(spel.index/spel.aantal*100)+'%';
+ const vk=$('volgendeKnop');
+ vk.innerHTML=(spel.index>=spel.aantal?'Naar het einde ':'Volgende dino ')+ICO.pijl;
+ vk.style.display='inline-flex';
+ vk.onclick=()=>{geluidKlik();naVraag(goed);};
+}
+function naVraag(wasGoed){
+ const badge=BADGES.find(b=>b.bij===spel.score&&!spel.badges.includes(b.id));
+ if(wasGoed&&badge){
+  spel.badges.push(badge.id);
+  toonOverlay(ICO[badge.id],badge.naam,badge.tekst,()=>naEiCheck());
+  geluidBadge();confetti(160);
+  return;
+ }
+ naEiCheck();
+}
+function naEiCheck(){
+ if(spel.vondsten.ei>0 && spel.vondsten.ei%3===0 && spel.eiUitgekomen<Math.floor(spel.vondsten.ei/3)){
+  spel.eiUitgekomen++;
+  const baby=kies(DINOS.filter(d=>d.type==='tiny'||d.lengte<=3));
+  spel.ontdekt[baby.id]=true;
+  toonOverlay(`<div style="width:180px;margin:auto">${dinoSVG(baby)}</div>`,
+   'Er kruipt een babydino uit het ei!',
+   `Jouw drie dino-eieren zijn uitgekomen. Een kleine ${baby.naam} is geboren en woont nu in jouw museum.`,
+   verderNaVraag);
+  geluidBadge();confetti(120);
+  return;
+ }
+ verderNaVraag();
+}
+function verderNaVraag(){
+ if(spel.index>=spel.aantal)toonEinde();
+ else toonVraag();
+}
+function toonOverlay(art,titel,tekst,verder){
+ $('badgeArt').innerHTML=art;
+ $('badgeTitel').textContent=titel;
+ $('badgeTekst').textContent=tekst;
+ $('badgeOverlay').classList.add('actief');
+ if(geluidAan)spreek(titel+'. '+tekst);
+ const k=$('badgeVerder');k.innerHTML='Verder '+ICO.pijl;
+ k.onclick=()=>{$('badgeOverlay').classList.remove('actief');geluidKlik();verder&&verder();};
+}
+
+/* Beloning vliegt naar de schattenteller */
+function geefBeloning(vanaf){
+ const soort=kies(VONDSTEN);
+ spel.vondsten[soort.id]++;
+ const r1=vanaf.getBoundingClientRect(), r2=$('vondstPil').getBoundingClientRect();
+ const el=document.createElement('div');el.className='beloning-vlieg';
+ el.innerHTML=ICO[soort.id];
+ el.style.left=(r1.left+r1.width/2-32)+'px';el.style.top=(r1.top-10)+'px';
+ document.body.appendChild(el);
+ requestAnimationFrame(()=>{requestAnimationFrame(()=>{
+  el.style.left=(r2.left+r2.width/2-32)+'px';el.style.top=r2.top+'px';
+  el.style.transform='scale(.35)';el.style.opacity='.6';});});
+ setTimeout(()=>{el.remove();werkTellersBij();},950);
+}
+
+/* ================= MUSEUM ================= */
+function toonMuseum(van){
+ spel.vorigScherm=van||'start';
+ deeltjes=[];
+ const vit=$('vitrines');vit.innerHTML='';
+ VONDSTEN.forEach(v=>{
+  const n=spel.vondsten[v.id];
+  const div=document.createElement('div');
+  div.className='vitrine'+(n?'':' leeg');
+  div.innerHTML=`${ICO[v.id]}<span>${v.naam}</span><span class="aantal">${n}</span>`;
+  vit.appendChild(div);
+ });
+ $('skeletTitel').textContent='Het grote dino-skelet ('+Math.min(spel.vondsten.bot,8)+' van 8 botten)';
+ $('skeletArt').innerHTML=skeletSVG(spel.vondsten.bot);
+ const dr=$('dinoRooster');dr.innerHTML='';
+ const ontdektLijst=DINOS.filter(d=>spel.ontdekt[d.id]);
+ const rest=DINOS.filter(d=>!spel.ontdekt[d.id]).slice(0,6);
+ ontdektLijst.forEach(d=>{
+  const k=document.createElement('div');k.className='dino-kaartje';
+  k.innerHTML=dinoSVG(d)+d.naam;dr.appendChild(k);
+ });
+ rest.forEach(d=>{
+  const k=document.createElement('div');k.className='dino-kaartje geheim';
+  k.innerHTML=dinoSVG(d)+'Nog te ontdekken';dr.appendChild(k);
+ });
+ if(!ontdektLijst.length&&!rest.length)dr.innerHTML='<p>Nog geen dino\u2019s ontdekt</p>';
+ $('museumTerug').innerHTML=ICO.terug;
+ $('museumTerug').onclick=()=>{geluidKlik();toonScherm(spel.vorigScherm);};
+ toonScherm('museum');
+}
+$('vondstPil')?.addEventListener('click',()=>{});
+
+/* ================= EINDSCHERM ================= */
+function toonEinde(){
+ spel.klaar=true;
+ toonScherm('einde');
+ const pct=spel.score/spel.aantal;
+ $('eindTitel').textContent=pct===1?'Perfect! Wat een Dino Detective!':pct>=0.7?'Geweldig avontuur!':pct>=0.4?'Knap ontdekt!':'Goed geprobeerd, ontdekker!';
+ $('eindScore').textContent=spel.score+' / '+spel.aantal;
+ $('eindScoreSub').textContent='goed beantwoord';
+ const ev=$('eindVondsten');ev.innerHTML='';
+ VONDSTEN.forEach(v=>{ if(spel.vondsten[v.id]) ev.innerHTML+=`<span style="display:flex;flex-direction:column;align-items:center;gap:2px">${ICO[v.id]}<small>${spel.vondsten[v.id]}</small></span>`; });
+ if(!ev.innerHTML)ev.innerHTML='<small>Nog geen schatten, speel nog eens</small>';
+ const eb=$('eindBadges');eb.innerHTML='';
+ BADGES.forEach(b=>{ if(spel.badges.includes(b.id)) eb.innerHTML+=`<span style="width:64px">${ICO[b.id]}</span>`; });
+ if(!eb.innerHTML)eb.innerHTML='<small>Haal 5 goede antwoorden voor je eerste badge</small>';
+ const ed=$('eindDinos');ed.innerHTML='';
+ spel.ronde.forEach(d=>{ ed.innerHTML+=`<span style="width:86px;display:flex;flex-direction:column;align-items:center;font-size:11px">${dinoSVG(d)}${spel.ontdekt[d.id]?d.naam:'?'}</span>`; });
+ const ew=$('eindWeetjes');ew.innerHTML='';
+ hussel([...new Set(spel.weetjesRonde)]).slice(0,4).forEach(w=>{ew.innerHTML+=`<div>${w}</div>`;});
+ $('opnieuwKnop').innerHTML=ICO.herhaal+' Speel opnieuw';
+ $('opnieuwKnop').onclick=()=>{geluidKlik();startRonde();};
+ $('naarStartKnop').innerHTML='Ander niveau kiezen';
+ $('naarStartKnop').onclick=()=>{geluidKlik();toonScherm('start');};
+ $('naarMuseumKnop').innerHTML='Mijn Dino Museum';
+ $('naarMuseumKnop').onclick=()=>{geluidKlik();toonMuseum('einde');};
+ confetti(120);geluidBadge();
+ if(spel.niveau===1)setTimeout(()=>spreek($('eindTitel').textContent+' Je had '+spel.score+' van de '+spel.aantal+' vragen goed.'),600);
+}
+
+/* ================= CONFETTI ================= */
+const canvas=$('confettiCanvas'),cctx=canvas.getContext('2d');
+let deeltjes=[];
+function maatCanvas(){canvas.width=innerWidth;canvas.height=innerHeight;}
+addEventListener('resize',maatCanvas);maatCanvas();
+const KLEUREN=['#F4A529','#E8795A','#5FAE5F','#3E8FB0','#FBF6E8','#C98A4B'];
+function confetti(n){
+ n=n||80;
+ for(let i=0;i<n;i++)deeltjes.push({
+  x:Math.random()*canvas.width,y:-20-Math.random()*120,
+  vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.2,
+  r:4+Math.random()*6,k:kies(KLEUREN),rot:Math.random()*6.28,vr:(Math.random()-.5)*.25});
+}
+(function teken(){
+ cctx.clearRect(0,0,canvas.width,canvas.height);
+ deeltjes=deeltjes.filter(p=>p.y<canvas.height+30);
+ deeltjes.forEach(p=>{
+  p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+  cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot);
+  cctx.fillStyle=p.k;cctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.65);cctx.restore();
+ });
+ requestAnimationFrame(teken);
+})();
+
+/* ================= VENSTERWOLKEN & KNOPPEN ================= */
+function bouwVensterWolken(){
+ const v=$('venster');
+ for(let i=0;i<2;i++){
+  const w=document.createElement('div');w.className='vensterwolk';
+  w.style.top=(6+i*14)+'%';
+  w.style.animationDelay=(-i*16)+'s';
+  w.innerHTML=`<svg width="110" height="36" viewBox="0 0 110 36"><ellipse cx="34" cy="24" rx="30" ry="11" fill="#fff" opacity=".9"/><ellipse cx="66" cy="18" rx="26" ry="12" fill="#fff"/><ellipse cx="90" cy="26" rx="20" ry="9" fill="#fff" opacity=".9"/></svg>`;
+  v.insertBefore(w,$('dinoHouder'));
+ }
+}
+$('geluidKnop').onclick=()=>{geluidAan=!geluidAan;
+ if(!geluidAan&&'speechSynthesis' in window)speechSynthesis.cancel();
+ sfeerVolume();werkTellersBij();geluidKlik();};
+$('vondstPil').style.cursor='pointer';
+$('vondstPil').onclick=()=>{geluidKlik();toonMuseum('spel');};
+
+/* ================= START ================= */
+bouwSfeer();bouwStart();bouwVensterWolken();
+
+
+</script>
+</body>
+</html>
